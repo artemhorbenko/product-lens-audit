@@ -36,12 +36,29 @@ Scores 0-100 say how much of a lens's potential the product already uses: below 
 - **Platform/ecosystem** - Could partners, integrations, APIs or agencies add value the team cannot build alone? Are there network effects (each new user or partner makes the product better for others), or could there be?
 
 **Change the game**
-- **Business-model innovation** - What if delivery, pricing or ownership changed (managed service, pay-for-outcome, automation instead of tooling)?
+- **Business-model innovation** - What if delivery, pricing or ownership changed (managed service, pay-for-outcome, automation instead of tooling)? Pricing checks: the value metric (per seat, per order, per outcome) fits how customers get value; tiers map to real segments; every discount has a reason and an end date. A price recommendation names the data it lacks (cost, willingness to pay) and stays a hypothesis; no sensitivity table without cost data marked `ok`.
 - **Blue Ocean (ERRC)** - What could be Eliminated, Reduced, Raised, Created vs. competitors? Which non-customers are ignored? Different must also be valuable - flag what needs validation.
 
 **Protect long-term value**
-- **Reliability** - Are critical paths monitored (tracking, payments, emails, rewards)? Safe rollouts, rollback, status communication?
+- **Reliability** - Are critical paths monitored (tracking, payments, emails, rewards)? Safe rollouts, rollback, status communication? In launch-readiness mode, check the switch itself, candidate against baseline:
+  - analytics parity: every key event and conversion the baseline counts also fires on the candidate (a form that stops sending its event makes the conversion disappear at the switch);
+  - lead routing parity: forms, emails and CRM handoffs reach the same people;
+  - indexation: robots, canonical and sitemap of both hosts; which one search engines should keep;
+  - redirects: every old URL with traffic or links answers 301 to its new page;
+  - content freeze: what changes on the baseline until the switch, and who copies it over.
+  Each failed item is a launch blocker (`launch.blockers`) and usually an opportunity too.
 - **Privacy / ethical design** - Unnecessary data collection, unclear terms, dark patterns, fake urgency, consent issues.
+
+## Service businesses and B2B lead generation
+
+For a service sold through a marketing site (agency, logistics, consulting, local services) with no self-serve product, read the lenses this way:
+- **Pricing (business model):** a rate or a range plus what it depends on; "price on request" alone is a finding.
+- **Onboarding (PLG, service design):** response time to an inquiry, and delivery or transit time once hired.
+- **Reviews (discovery, CRO trust):** Google Maps rating and review count, industry directories.
+- **Platform:** agent and partner networks, associations, marketplaces where buyers look.
+- **PLG:** a self-serve quote, a calculator, order tracking or a public rate index.
+
+The funnel usually crosses systems (search, analytics, CRM): use `leaks` with a source per row. For local service markets, pick benchmarks by search results: 3-5 buyer queries in the market's language and country, organic top 10 plus ads.
 
 Useful supporting tools: AARRR funnel to locate stages, North Star metric to align, Kano (basic / linear / delighter) to classify features, LTV/CAC and incrementality for money questions, HEART (happiness, engagement, adoption, retention, task success) to choose the success metric of each recommendation, Cynefin to decide Optimize vs Explore (clear or complicated problems -> optimize; complex, cause unknown -> explore with small probes).
 
