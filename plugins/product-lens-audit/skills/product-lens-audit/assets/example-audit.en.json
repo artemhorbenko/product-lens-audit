@@ -736,10 +736,10 @@
    "src": "audit 2026-08-27"
   },
   {
-   "id": "remove-fake-timer",
-   "t": "Remove the fake \"offer expires\" timer",
+   "id": "share-button-overlap",
+   "t": "Cookie banner covers the share button on phones",
    "st": "fixed",
-   "note": "Gone from every widget since September.",
+   "note": "Banner moved to the bottom in October; the button is clear at 390px.",
    "src": "audit 2026-08-27"
   },
   {

@@ -634,6 +634,10 @@
      "verify": {
       "type": "string",
       "description": "How to check the task is done when it has no plan entry."
+     },
+     "owner": {
+      "type": "string",
+      "description": "Who should do it (team or role); goes to tasks.json."
      }
     }
    }
