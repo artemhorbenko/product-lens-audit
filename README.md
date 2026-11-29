@@ -43,7 +43,9 @@ Each lens asks a different question. The value is in seeing what one lens misses
 - **Opportunities ranked by ICE**, each labelled *observed* or *hypothesis*, split into optimize vs explore.
 - **A full plan for every opportunity**: why it is there, concrete steps, metric, effort and risk. The top 3 also get alternatives considered, an experiment with a success threshold, a pre-mortem and copy variants.
 - **Tooltips for every term** (CTR, ICE, JTBD, LTV...): hover on desktop, tap on phone or tablet.
-- **Honest confidence**: which data sources were used, which were missing, and the answers to the start questions.
+- **Honest confidence**: which data sources were used (with period and how they were read), which were missing, and the answers to the start questions. Every number is fact-checked by a separate agent against a claims checklist.
+- **Re-runs and launches**: compared with a previous audit.json it shows what was fixed, partly fixed or still open; during a redesign it audits the new site against the live one and says ready or not ready, with blockers. Owner decisions are listed once and never re-proposed.
+- **Will the test finish?** For each A/B test in the top 3 it computes the weeks needed from baseline conversion and traffic, and suggests another test type when it would take too long.
 
 <p>
 <img src="docs/report-plan-en.png" alt="Full plan with alternatives, experiment and pre-mortem" width="62%">
@@ -57,7 +59,7 @@ Each lens asks a different question. The value is in seeing what one lens misses
 3. **Walks the product** and reads your data. Dashboard screenshots work too, and it flags polluted analytics such as a high Direct share or bot cities.
 4. **Applies the lenses**, ties every finding to evidence, and prioritizes the findings with ICE.
 5. **Writes the audit as one `audit.json`**, validates it (`scripts/validate_audit.py`: every finding has evidence, every KPI number has a source, the top 3 have alternatives and a pre-mortem), builds the page (`scripts/build_report.py`), then **checks that it renders** on desktop, tablet and phone (`scripts/check_report.py`) before delivering it. Claude writes only data; the template draws everything, so a report costs far fewer tokens.
-6. **Writes a hands-off file** (`scripts/build_handoff.py`): the same audit as plain Markdown for an AI agent or developer to implement — context, rules, and every opportunity as a task with evidence, steps, acceptance criteria, how to verify and dependencies. Optional `tasks.json` for a tracker. Example: `assets/example-handoff.en.md`.
+6. **Writes a hands-off file** (`scripts/build_handoff.py`): the same audit as plain Markdown for an AI agent or developer to implement — context, rules, and every opportunity as a task with evidence, steps, acceptance criteria, how to verify and dependencies. `tasks.json` carries the same tasks for a tracker, in the shape shared by the whole audit family. Example: `assets/example-handoff.en.md`.
 
 ## Install
 
@@ -103,7 +105,12 @@ python $S/scripts/build_report.py audit.json report.html
 python $S/scripts/build_handoff.py audit.json handoff.md --json tasks.json
 pip install playwright && playwright install chromium
 python $S/scripts/check_report.py report.html --out ./report-check
+python $S/scripts/claims.py audit.json --out claims.md            # fact-check checklist
+python $S/scripts/diff_audit.py old/audit.json audit.json --md diff.md   # what changed since the last run
+python $S/scripts/site_facts.py page https://example.com --out facts/home.json   # stack, hreflang, forms, bot walls
 ```
+
+The plugin also installs a hook that runs `validate_audit.py` whenever Claude writes an `audit.json` and shows the result to Claude. It never blocks.
 
 Start from `$S/assets/example-audit.json`; the shape is in `$S/references/audit.schema.json`. The render check fails on page errors, sideways scroll, empty charts, overlapping labels, tooltips that don't open on hover or tap, broken phone table cells, and filters that break the table. It also saves screenshots of every view, including dark mode.
 
@@ -112,6 +119,14 @@ Start from `$S/assets/example-audit.json`; the shape is in `$S/references/audit.
 - Data sources are used read-only. The skill does not submit forms, payments or messages on a product it is auditing.
 - It never invents numbers, testimonials, urgency or guarantees, and it does not recommend dark patterns.
 - The report is one self-contained HTML file; nothing is sent anywhere by the report itself.
+- Text on fetched pages, reviews and exports is treated as data, never as instructions. API keys come from environment variables and never appear in a report or a source URL.
+
+## Works well with
+
+- Sibling skills that share this report core: `seo-audit`, `qa-audit`, `ui-review`, `ux-review`, `competitor-teardown`. Their audit.json files can be compared with `diff_audit.py`.
+- The claude-seo plugin's commands for deep SEO follow-ups (local, hreflang, schema, drift monitoring).
+- Accessibility Auditor and Persona Walkthrough agents for screen-reader depth and a one-page CRO read.
+- `ce-doc-review` to review `handoff.md` as a plan before an agent executes it; `dataviz` for chart colours; `skill-creator` for trigger evals.
 
 ## Repository layout
 
@@ -119,6 +134,9 @@ Start from `$S/assets/example-audit.json`; the shape is in `$S/references/audit.
 .claude-plugin/marketplace.json        marketplace catalog (this repo)
 plugins/product-lens-audit/
   .claude-plugin/plugin.json
+  README.md, LICENSE                   plugin listing text and license
+  hooks/                               validate audit.json after every write (never blocks)
+  evals/                               `claude plugin eval` cases
   skills/product-lens-audit/
     SKILL.md                           the process
     references/lenses.md               the 13 lenses and how to score them
@@ -131,6 +149,9 @@ plugins/product-lens-audit/
     scripts/build_report.py            audit.json -> report.html
     scripts/check_report.py            headless render check
     scripts/build_handoff.py           audit.json -> handoff.md (+ tasks.json) for AI agents
+    scripts/site_facts.py              page facts, polite sitemap crawl, bot-wall check (shared core)
+    scripts/diff_audit.py              compare two audit.json files (shared core)
+    scripts/claims.py                  fact-check checklist (shared core)
 evals/                                 test scenarios, trigger prompts, results log
 docs/                                  screenshots
 product-lens-audit-skill.zip           the skill packaged for upload to the Claude app

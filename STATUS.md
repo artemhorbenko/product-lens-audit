@@ -2,32 +2,37 @@
 
 Living state of the work. Update at the end of every session. Public repo: no real site names, client data or private links here.
 
-**Version:** 1.3.0 (2026-11-24)
+**Version:** 1.4.0 (2026-11-29), not pushed yet.
 
 ## Done recently
 
-- Hands-off output for AI agents: `build_handoff.py` → `handoff.md` + `tasks.json`, tasks ordered by ICE with dependencies first.
-- Rule: audit only the production domain, not subdomains found via search.
-- Report data-driven from one JSON block; schema, validate/build scripts; uk/en labels; "no data" states; overlap and overflow checks in `check_report.py`.
-- Test runs: media sites (2), B2B logistics site with full GA4/GSC access, B2B SaaS + its main competitor (public data only). See `evals/results.md`.
+- Core v2 (reference implementation for the family, spec `_research/SPEC-core-v2.md` C1-C21):
+  - shared core copied unchanged: `site_facts.py`, `diff_audit.py`, `claims.py`, `hooks/` (validate-on-write); shared environment block in data-sources.md;
+  - schema/validator: `skill`, `site`, `audited`, `next_audit`, `launch`, `prev`, `decisions`, `attachments`, source `id/url/date/period/via`, `ops[].key` (detail/plans keyed by position or key), `leaks[].src`, `plans.exp`, glossary `aliases`, `detail.owner`; `--top3`, rank-3 tie, strict `depends`, credential URLs, stale sources;
+  - template: launch strip, "Since the last audit", decisions, attachments, dates, A/B feasibility, pct format, KPI words, amber #9a5f00 + glyphs (tokens match ui-review: `--amber`, `--amberF`);
+  - handoff: launch first, prev/decisions/attachments, tasks.json in the shared shape;
+  - check_report: widest element on sideways scroll, configured viewport (touch views used to hide overflow), no crash on blocked taps.
+- Product-lens items: experiment feasibility (weeks from baseline, lift, traffic), leaks with `src` for cross-system B2B funnels, stable keys, launch checklist under Reliability, services/B2B reading, pricing checks.
+- Plugin README, LICENSE, 3 `claude plugin eval` cases; `claude plugin validate --strict` passes on plugin and repo root.
+- en example shows every new field (fictional); uk example stays on the old schema as the backward-compatibility test.
 
 ## In progress
 
-- Nothing open in this repo.
+- Nothing open in this repo. Commits are local; the maintainer pushes.
 
 ## Next
 
-1. Maintainer: create git tags v1.0.0–v1.3.0 and a GitHub Release (the session cannot push tags).
-2. Test in Claude Code desktop and in the Claude app (upload the ZIP).
-3. Run trigger evals from `evals/trigger-evals.json` with the skill-creator skill.
-4. Test on e-commerce, a mobile app (screenshots only) and a marketplace.
-5. Product + competitor mode: audit both and use the competitor as a benchmark.
-6. Add reviews (G2, Trustpilot, app stores) and Tranco to `references/data-sources.md`.
+1. Maintainer: push; tags v1.0.0-v1.4.0 and a GitHub Release; re-upload the ZIP to claude.ai so the stale synced copy (`anthropic-skills:product-lens-audit`, 1.0-era) is replaced (research PL-1).
+2. Run the `claude plugin eval` cases once (`claude plugin eval plugins/product-lens-audit`) to confirm the grader files parse and to get a baseline; then trigger evals incl. near-miss prompts vs competitor-teardown / ux-review.
+3. Core follow-ups (fix in `_research/core`, then copy to all six): `diff_audit.py` suggests prev ids `O01` while tasks are `T01` (prefer `key`); `claims.py` finds top-3 detail only by numeric keys, not by `ops[].key`; audit-date field differs (ui-review `date`, ux-review and this repo `audited`).
+4. Plugin icon (validator warning ICON_MISSING): square PNG at `.claude-plugin/icon.png`.
+5. Research items not done: product-type presets (PL-4), growth-loop evidence fields (PL-5), lens tensions block (PL-6), `noQuestions` flag for runs with all questions skipped, lint for hand-typed numbers in KPI labels, banned-word lint (C8), parallel lens subagents (deep mode).
+6. Earlier: test in Claude Code desktop and the Claude app; e-commerce, mobile app and marketplace runs; product + competitor mode; reviews and Tranco in data-sources.md.
 
 ## Open questions
 
 - Which real site becomes the public case study (owner consent needed)?
-- Move the shared report core into its own repo once 2–3 sibling skills exist?
+- Move the shared report core into its own repo? `_research/core` now holds the shared scripts; the template, validator base and handoff builder are still per-repo copies.
 
 ## Links
 

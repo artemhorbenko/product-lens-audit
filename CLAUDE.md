@@ -14,7 +14,10 @@ plugins/product-lens-audit/            the only folder that ships to users
     SKILL.md                           the process Claude follows
     references/                        lenses, data sources, report spec, audit.schema.json
     assets/                            report-template.html, example audits, example hands-off
-    scripts/                           validate_audit, build_report, build_handoff, check_report
+    scripts/                           validate_audit, build_report, build_handoff, check_report,
+                                       + shared core: site_facts, diff_audit, claims (copied from _research/core; never edit here only)
+  hooks/                               validate-on-write hook (shared core)
+  evals/                               `claude plugin eval` cases
 evals/                                 scenarios, trigger prompts, results log (anonymised)
 docs/                                  README screenshots
 product-lens-audit-skill.zip           Claude app upload, rebuilt on every skill change
@@ -25,7 +28,7 @@ CLAUDE.md, STATUS.md, CHANGELOG.md     repo docs; never move them into plugins/
 
 - Respond to the maintainer in Ukrainian; code, docs and commits in English.
 - Never invent numbers. Missing data shows as "no data" and lowers confidence.
-- Audit only the production domain the user names; ignore other subdomains found via search unless the user confirms they are live.
+- Judge the host the user names, even a subdomain; ignore other subdomains reached only via links or search unless the user confirms they are live. During a migration, audit the launch candidate against the live site (launch-readiness mode).
 - Real audits stay private (artifacts or local files). Nothing in this repo may name a real audited site, client data or private links; log runs in `evals/results.md` anonymised.
 - Public demos use fictional products only.
 - Claude writes only `audit.json`; the template and scripts render everything. Change the template, not the data, when layout breaks.
@@ -42,14 +45,14 @@ python $S/scripts/build_handoff.py audit.json handoff.md --json tasks.json
 python $S/scripts/check_report.py report.html --out ./report-check   # needs playwright + Chromium
 ```
 
-Before committing a template or script change, run all four on both `assets/example-audit.json` and `assets/example-audit.en.json`, and check that a deliberately broken input fails.
+Before committing a template or script change, run all four on both `assets/example-audit.json` and `assets/example-audit.en.json` (check_report needs `. ~/dev/.audit-venv/bin/activate`), and check that a deliberately broken input fails. The uk example keeps the old schema on purpose (backward compatibility); the en example shows every optional field.
 
 ## Release
 
 1. Bump the version in `.claude-plugin/marketplace.json` and `plugins/product-lens-audit/.claude-plugin/plugin.json`.
 2. Add a section to `CHANGELOG.md` (user-facing changes only).
 3. Rebuild the ZIP: `cd plugins/product-lens-audit/skills && zip -qr ../../../product-lens-audit-skill.zip product-lens-audit -x '*/__pycache__/*'`
-4. `claude plugin validate .`
+4. `claude plugin validate --strict plugins/product-lens-audit` and `claude plugin validate --strict .`
 5. Commit, push; tags and GitHub releases are created by the maintainer.
 
 ## Related repos
