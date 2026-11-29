@@ -19,6 +19,7 @@ plugins/product-lens-audit/            the only folder that ships to users
   hooks/                               validate-on-write hook (shared core)
   evals/                               `claude plugin eval` cases
 evals/                                 scenarios, trigger prompts, results log (anonymised)
+tests/check_scripts.py                 regression checks for validate/build scripts (not shipped)
 docs/                                  README screenshots
 product-lens-audit-skill.zip           Claude app upload, rebuilt on every skill change
 CLAUDE.md, STATUS.md, CHANGELOG.md     repo docs; never move them into plugins/
@@ -45,7 +46,7 @@ python $S/scripts/build_handoff.py audit.json handoff.md --json tasks.json
 python $S/scripts/check_report.py report.html --out ./report-check   # needs playwright + Chromium
 ```
 
-Before committing a template or script change, run all four on both `assets/example-audit.json` and `assets/example-audit.en.json` (check_report needs `. ~/dev/.audit-venv/bin/activate`), and check that a deliberately broken input fails. The uk example keeps the old schema on purpose (backward compatibility); the en example shows every optional field.
+Before committing a template or script change, run all four on both `assets/example-audit.json` and `assets/example-audit.en.json` (check_report needs `. ~/dev/.audit-venv/bin/activate`), and check that a deliberately broken input fails. `python tests/check_scripts.py` (repo only, not shipped) runs the regression checks for the validator and builders. The uk example keeps the old schema on purpose (backward compatibility); the en example shows every optional field.
 
 ## Release
 

@@ -74,30 +74,30 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ## Suggested order
 
-| # | ID | Task | ICE | Type | Evidence | Status |
+| # | ID | Task | ICE (rank) | Type | Evidence | Status |
 |---|---|---|---|---|---|---|
-| 1 | T01 | Show the invite on the thank-you page and in the order confirmation email (top 3) | 512 | optimize | observed | partly fixed |
-| 2 | T02 | Email with a personal link 7 days after delivery (top 3) | 392 | optimize | hypothesis | — |
-| 3 | T08 | 2 interviews a week with lost deals (top 3) | 378 | optimize | observed | — |
-| 4 | T05 | LTV/CAC report on referred customers for the brand's CFO | 288 | optimize | hypothesis | — |
-| 5 | T09 | Remove the fake "offer expires" timer | 288 | optimize | observed | — |
-| 6 | T04 | "Invite shown" event on every integration + automatic tracking check after each client deploy | 280 | optimize | observed | — |
-| 7 | T03 | "Launch in 1 day" campaign template | 252 | optimize | observed | still open |
-| 8 | T12 | One owner for the whole launch journey | 252 | optimize | observed | — |
-| 9 | T06 | Sandbox with demo data for prospects | 140 | explore | hypothesis | — |
-| 10 | T10 | Agency workspace for several brands | 120 | explore | hypothesis | new |
-| 11 | T11 | DTC subscription segment: reward = a free month | 120 | explore | hypothesis | — |
-| 12 | T07 | Managed program: the brand sets the goal, we optimize | 72 | explore | hypothesis | — |
+| 1 | T01 | Show the invite on the thank-you page and in the order confirmation email (top 3) | 512 (1) | optimize | observed | partly fixed |
+| 2 | T02 | Email with a personal link 7 days after delivery (top 3) | 392 (2) | optimize | hypothesis | — |
+| 3 | T08 | 2 interviews a week with lost deals (top 3) | 378 (3) | optimize | observed | — |
+| 4 | T05 | LTV/CAC report on referred customers for the brand's CFO | 288 (4) | optimize | hypothesis | — |
+| 5 | T09 | Remove the fake "offer expires" timer | 288 (5) | optimize | observed | — |
+| 6 | T04 | "Invite shown" event on every integration + automatic tracking check after each client deploy | 280 (6) | optimize | observed | — |
+| 7 | T03 | "Launch in 1 day" campaign template | 252 (7) | optimize | observed | still open |
+| 8 | T12 | One owner for the whole launch journey | 252 (8) | optimize | observed | — |
+| 9 | T06 | Sandbox with demo data for prospects | 140 (9) | explore | hypothesis | — |
+| 10 | T10 | Agency workspace for several brands | 120 (10) | explore | hypothesis | new |
+| 11 | T11 | DTC subscription segment: reward = a free month | 120 (11) | explore | hypothesis | — |
+| 12 | T07 | Managed program: the brand sets the goal, we optimize | 72 (12) | explore | hypothesis | — |
 
 ## Tasks
 
-### 1. T01 — Show the invite on the thank-you page and in the order confirmation email
+### 1. T01 — Show the invite on the thank-you page and in the order confirmation email (top 3)
 
-- Lens: TOC · CRO · ICE 512 = 8×8×8 · Type: optimize · observed
+- Lens: TOC · CRO · ICE 512 = 8×8×8 (ICE rank 1) · Type: optimize · observed
 - Key: `invite-on-thank-you` · Status: partly fixed
 - Effort: 2–3 days
 
-**Evidence.** Funnel: of 120,000 purchases only 10,800 (9%) saw the invite. After that conversion is healthy: 36% open the share screen and 40% of them share. So the constraint is right here.
+**Evidence.** Funnel: of 120,000 purchases only 10,800 (9%) saw the invite. After that conversion is healthy: 36% open the share screen and 40% of them share. So the constraint is right here. (source: Funnel analytics)
 
 **Hypothesis.** If we show the invite right after purchase, visibility will grow from 9% to 25% or more, because this is the moment of highest satisfaction.
 
@@ -132,13 +132,13 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 - "Enjoyed it? Share with a friend and get a bonus": softer, leans on the satisfaction just felt.
 
 
-### 2. T02 — Email with a personal link 7 days after delivery
+### 2. T02 — Email with a personal link 7 days after delivery (top 3)
 
-- Lens: Growth loops · ICE 392 = 7×7×8 · Type: optimize · hypothesis
+- Lens: Growth loops · ICE 392 = 7×7×8 (ICE rank 2) · Type: optimize · hypothesis
 - Key: `reminder-email-7d`
 - Effort: ≈1 day
 
-**Evidence.** New advocates are rare: 85 of 610 friends who bought (14%). There is no second invite after delivery, yet that is when satisfaction peaks. The effect is untested, so this is a hypothesis.
+**Evidence.** New advocates are rare: 85 of 610 friends who bought (14%). There is no second invite after delivery, yet that is when satisfaction peaks. The effect is untested, so this is a hypothesis. (source: Funnel analytics)
 
 **Hypothesis.** If we remind buyers of their link after delivery, the share rate will grow, because by then they have tried the product.
 
@@ -166,13 +166,13 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 **Pre-mortem:** It failed because the email landed in Promotions. Test the subject and sender on a seed inbox before launch.
 
 
-### 3. T08 — 2 interviews a week with lost deals
+### 3. T08 — 2 interviews a week with lost deals (top 3)
 
-- Lens: Discovery · ICE 378 = 6×7×9 · Type: optimize · observed
+- Lens: Discovery · ICE 378 = 6×7×9 (ICE rank 3) · Type: optimize · observed
 - Key: `lost-deal-interviews`
 - Effort: ≈2 hours a week
 
-**Evidence.** Reasons for lost deals are recorded as one phrase in the CRM. Without regular conversations it is unclear what blocks the sale: price, integration or trust.
+**Evidence.** Reasons for lost deals are recorded as one phrase in the CRM. Without regular conversations it is unclear what blocks the sale: price, integration or trust. (source: Lost-deal reasons)
 
 **Hypothesis.** If we regularly hear why deals are lost, we will find 1–2 recurring barriers before building anything.
 
@@ -202,7 +202,7 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ### 4. T05 — LTV/CAC report on referred customers for the brand's CFO
 
-- Lens: JTBD · ICE 288 = 8×6×6 · Type: optimize · hypothesis
+- Lens: JTBD · ICE 288 = 8×6×6 (ICE rank 4) · Type: optimize · hypothesis
 - Key: `ltv-cac-report`
 - Effort: ≈1 week
 
@@ -223,7 +223,7 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ### 5. T09 — Remove the fake "offer expires" timer
 
-- Lens: Privacy · ICE 288 = 4×8×9 · Type: optimize · observed
+- Lens: Privacy · ICE 288 = 4×8×9 (ICE rank 5) · Type: optimize · observed
 - Key: `remove-fake-timer`
 - Effort: ≈1 hour
 
@@ -243,7 +243,7 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ### 6. T04 — "Invite shown" event on every integration + automatic tracking check after each client deploy
 
-- Lens: Reliability · ICE 280 = 7×8×5 · Type: optimize · observed
+- Lens: Reliability · ICE 280 = 7×8×5 (ICE rank 6) · Type: optimize · observed
 - Key: `invite-event-tracking`
 - Effort: 3–4 days
 
@@ -265,7 +265,7 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ### 7. T03 — "Launch in 1 day" campaign template
 
-- Lens: Kaizen · ICE 252 = 6×7×6 · Type: optimize · observed
+- Lens: Kaizen · ICE 252 = 6×7×6 (ICE rank 7) · Type: optimize · observed
 - Key: `launch-template` · Status: still open
 - Effort: ≈1 week
 
@@ -286,7 +286,7 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ### 8. T12 — One owner for the whole launch journey
 
-- Lens: Service design · ICE 252 = 6×6×7 · Type: optimize · observed
+- Lens: Service design · ICE 252 = 6×6×7 (ICE rank 8) · Type: optimize · observed
 - Key: `launch-owner`
 - Effort: ≈2 days to set up
 
@@ -307,7 +307,7 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ### 9. T06 — Sandbox with demo data for prospects
 
-- Lens: PLG · ICE 140 = 7×5×4 · Type: explore · hypothesis
+- Lens: PLG · ICE 140 = 7×5×4 (ICE rank 9) · Type: explore · hypothesis
 - Key: `prospect-sandbox`
 - Effort: 1 day for the test, 3–4 weeks for a version
 
@@ -328,7 +328,7 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ### 10. T10 — Agency workspace for several brands
 
-- Lens: Platform · ICE 120 = 6×5×4 · Type: explore · hypothesis
+- Lens: Platform · ICE 120 = 6×5×4 (ICE rank 10) · Type: explore · hypothesis
 - Key: `agency-workspace` · Status: new
 - Effort: 2 weeks of research
 
@@ -349,7 +349,7 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ### 11. T11 — DTC subscription segment: reward = a free month
 
-- Lens: Blue Ocean · ICE 120 = 6×4×5 · Type: explore · hypothesis
+- Lens: Blue Ocean · ICE 120 = 6×4×5 (ICE rank 11) · Type: explore · hypothesis
 - Key: `dtc-subscription`
 - Effort: ≈1 month
 
@@ -370,7 +370,7 @@ Missing, so lower confidence: Ahrefs: search demand, Similarweb: competitor traf
 
 ### 12. T07 — Managed program: the brand sets the goal, we optimize
 
-- Lens: Business model · ICE 72 = 9×4×2 · Type: explore · hypothesis
+- Lens: Business model · ICE 72 = 9×4×2 (ICE rank 12) · Type: explore · hypothesis
 - Key: `managed-program`
 - Effort: 3-month pilot
 

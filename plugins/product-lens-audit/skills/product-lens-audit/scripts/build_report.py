@@ -21,14 +21,21 @@ from validate_audit import validate  # noqa: E402
 BLOCK = re.compile(r'(<script type="application/json" id="audit">\n?)(.*?)(\n?</script>)', re.S)
 
 
+LANG = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$")
+
+
+def safe_lang(v):
+    """A BCP 47-looking tag or "en": the value goes into an HTML attribute (validate_audit rejects others)."""
+    return v if isinstance(v, str) and LANG.match(v) else "en"
+
+
 def build(audit, template):
-    blob = json.dumps(audit, ensure_ascii=False, indent=1)
+    blob = json.dumps(audit, ensure_ascii=False, indent=1, allow_nan=False)  # NaN breaks JSON.parse
     blob = blob.replace("</", "<\\/").replace("<!--", "<\\!--")
     if not BLOCK.search(template):
         raise ValueError("the template has no <script type=\"application/json\" id=\"audit\"> block")
     page = BLOCK.sub(lambda m: m.group(1) + blob + m.group(3), template, count=1)
-    lang = audit.get("lang", "en")
-    page = re.sub(r'<html lang="[^"]*"', f'<html lang="{lang}"', page, count=1)
+    page = re.sub(r'<html lang="[^"]*"', f'<html lang="{safe_lang(audit.get("lang"))}"', page, count=1)
     title = audit.get("title")
     if title:
         safe = title.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -44,18 +51,26 @@ def main():
     ap.add_argument("--force", action="store_true", help="write the page even if validation finds errors")
     a = ap.parse_args()
 
-    with open(a.audit, encoding="utf-8") as f:
-        audit = json.load(f)
+    try:
+        with open(a.audit, encoding="utf-8") as f:
+            audit = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"[ERROR] cannot read {a.audit}: {e}")
+        return 1
     err, warn = validate(audit)
     for w in warn:
         print("[WARN] ", w)
     for e in err:
         print("[ERROR]", e)
-    if err and not a.force:
+    if err and (not a.force or not isinstance(audit, dict)):
         print(f"Not built: {len(err)} error(s). Fix them or pass --force.")
         return 1
     with open(a.template, encoding="utf-8") as f:
-        page = build(audit, f.read())
+        try:
+            page = build(audit, f.read())
+        except ValueError as e:  # no data block in the template, or NaN/Infinity in the data
+            print(f"[ERROR] {e}")
+            return 1
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(page)
     print(f"Written {a.out} ({len(page) // 1024} KB). Next: python {os.path.join(HERE, 'check_report.py')} {a.out}")

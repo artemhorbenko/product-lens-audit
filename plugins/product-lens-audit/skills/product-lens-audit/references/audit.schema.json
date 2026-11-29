@@ -301,17 +301,22 @@
       "type": [
        "number",
        "null"
-      ]
+      ],
+      "minimum": 0,
+      "description": "Observed count or rate numerator; 0 or more, null = no data."
      },
      "b": {
       "type": [
        "number",
        "null"
-      ]
+      ],
+      "exclusiveMinimum": 0,
+      "description": "Base the rate is taken from; above 0, null = no data. Required when v is set."
      },
      "t": {
       "type": "number",
-      "description": "Proposed target, %."
+      "description": "Proposed target, %.",
+      "exclusiveMinimum": 0
      },
      "sub": {
       "type": "string"
@@ -500,8 +505,8 @@
      },
      "key": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]*$",
-      "description": "Stable slug, e.g. \"invite-on-thank-you\"; diff_audit.py matches runs by it."
+      "pattern": "^(?![0-9]+$)[a-z0-9][a-z0-9-]*$",
+      "description": "Stable slug, e.g. \"invite-on-thank-you\" (not only digits); diff_audit.py matches runs by it. The validator rejects other values."
      }
     }
    }
@@ -559,6 +564,10 @@
         "description": "Source name or id of the baseline and traffic."
        }
       }
+     },
+     "src": {
+      "type": "string",
+      "description": "Source id or name of the plan's numbers, when they differ from the detail's src."
      }
     }
    }
@@ -638,6 +647,10 @@
      "owner": {
       "type": "string",
       "description": "Who should do it (team or role); goes to tasks.json."
+     },
+     "src": {
+      "type": "string",
+      "description": "Source id or name (from sources[]) of the evidence; needed for the top-3 opportunities so their factual claims can be traced (claims.py uses it)."
      }
     }
    }
@@ -736,11 +749,16 @@
      "aliases": {
       "type": "array",
       "items": {
-       "type": "string"
+       "type": "string",
+       "minLength": 1
       },
       "description": "Other forms of the term (inflections, plurals) that also get the tooltip."
      }
     }
+   },
+   "propertyNames": {
+    "minLength": 1,
+    "pattern": "\\S"
    }
   },
   "rules": {

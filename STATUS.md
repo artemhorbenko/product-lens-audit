@@ -6,6 +6,7 @@ Living state of the work. Update at the end of every session. Public repo: no re
 
 ## Done recently
 
+- Review fixes (Codex, 2026-11-29): handoff `ice_rank` vs `execution_order`; key/lang/leaks/credential-URL errors; type guards in the validator; empty-glossary hang; `detail.src`/`plans.src`; `tests/check_scripts.py`; patches for the siblings in `_research/core/TEMPLATE-FIXES.md`.
 - Core v2 (reference implementation for the family, spec `_research/SPEC-core-v2.md` C1-C21):
   - shared core copied unchanged: `site_facts.py`, `diff_audit.py`, `claims.py`, `hooks/` (validate-on-write); shared environment block in data-sources.md;
   - schema/validator: `skill`, `site`, `audited`, `next_audit`, `launch`, `prev`, `decisions`, `attachments`, source `id/url/date/period/via`, `ops[].key` (detail/plans keyed by position or key), `leaks[].src`, `plans.exp`, glossary `aliases`, `detail.owner`; `--top3`, rank-3 tie, strict `depends`, credential URLs, stale sources;

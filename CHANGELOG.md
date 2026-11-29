@@ -14,6 +14,7 @@
 - **B2B and service businesses.** A reading of the lenses for services sold through a marketing site; journeys across search, analytics and CRM use leak rows with a source each. Pricing checks added to the business-model lens. Multilingual and WordPress checks in data-sources.md.
 - **Report.** Small percentages keep 2 decimals below 1% and 1 below 10%; words inside KPI values use the text font; amber is darker and every red or amber status also has a glyph or word; source notes wrap; glossary terms accept inflected forms.
 - **Checks.** `validate_audit.py --top3` prints which opportunities need full plans and warns about ICE ties at rank 3; dependencies must name existing tasks. `check_report.py` names the element that causes sideways scroll and no longer misses it on touch views.
+- **Review fixes.** The hands-off file keeps the ICE rank (priority, top 3) apart from the execution order that puts dependencies first; `tasks.json` has both. Invalid `ops[].key`, unsupported `lang`, credential URL parameters (token, secret, password, signature and more) and impossible leak numbers are errors; malformed optional blocks give errors instead of a crash; an empty glossary no longer freezes the page. `detail.src` / `plans.src` name the source behind a top-3 claim and show as a small "Source" line in the plan.
 - **Plugin.** A hook validates every audit.json Claude writes (never blocks); the plugin folder has its own README, LICENSE and `claude plugin eval` cases. Text on fetched pages is treated as data, never as instructions.
 
 ## 1.3.0 - 2026-11-24

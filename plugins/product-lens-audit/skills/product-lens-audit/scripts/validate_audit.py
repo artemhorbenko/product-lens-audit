@@ -16,6 +16,7 @@ import json
 import math
 import re
 import sys
+import urllib.parse
 
 ICONS = {"cro", "toc", "kaizen", "jtbd", "disc", "serv", "loop", "plg", "plat", "model", "ocean", "rel", "priv"}
 GROUPS = {"opt", "disc", "grow", "game", "prot"}
@@ -28,7 +29,14 @@ PREV_ST = {"fixed", "partial", "open", "new", "na", "decided"}
 VIA = {"opened", "api", "export", "snippet", "snapshot", "lab"}
 DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PERIOD = re.compile(r"^\d{4}-\d{2}-\d{2}\.\.\d{4}-\d{2}-\d{2}$")
-SECRET = re.compile(r"[?&](key|api_key|apikey|token|access_token)=", re.I)
+# query / fragment parameter names that carry credentials (compared lowercased); see credential_param
+SECRET_PARAMS = {
+    "key", "api_key", "apikey", "api-key", "token", "access_token", "refresh_token", "id_token", "auth_token",
+    "client_secret", "secret", "password", "passwd", "pass", "pwd", "sig", "signature", "auth", "authorization",
+    "sessionid", "session_id", "jwt", "bearer", "private_key", "access_key", "secret_key", "credential", "credentials",
+    "x-amz-signature", "x-amz-credential", "x-amz-security-token", "x-goog-signature", "x-goog-credential",
+}
+SECRET_SUFFIXES = ("_token", "-token", "_secret", "-secret", "_api_key", "-api-key", "_password", "_signature")
 DEP = re.compile(r"^T\d{2,}$")
 KEY = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 AB = re.compile(r"\bA/B\b|split test|спліт", re.I)
@@ -82,9 +90,47 @@ def weeks_needed(exp):
 
 def as_date(v):
     try:
-        return datetime.date.fromisoformat(v) if DATE.match(str(v)) else None
+        return datetime.date.fromisoformat(v) if isinstance(v, str) and DATE.match(v) else None
     except (TypeError, ValueError):
         return None
+
+
+def as_period(v):
+    """(start, end) dates of 'YYYY-MM-DD..YYYY-MM-DD', or None when malformed, not a real date or reversed."""
+    if not isinstance(v, str) or not PERIOD.match(v):
+        return None
+    a, b = (as_date(x) for x in v.split(".."))
+    return (a, b) if a and b and a <= b else None
+
+
+def is_num(v):
+    """A real, finite JSON number (not a bool, not NaN or Infinity)."""
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def is_in(v, allowed):
+    """Membership that never raises: lists and objects are simply not allowed values."""
+    return isinstance(v, str) and v in allowed
+
+
+def credential_param(url):
+    """Name of the first credential-like part of a URL (query, fragment or user:password@), else None."""
+    try:
+        u = urllib.parse.urlsplit(str(url))
+        if u.password is not None or (u.username and "@" in u.netloc):
+            return "user:password@"
+    except ValueError:
+        return None
+    for part in (u.query, u.fragment):
+        for name, _ in urllib.parse.parse_qsl(part, keep_blank_values=True):
+            n = name.strip().lower()
+            if n in SECRET_PARAMS or n.endswith(SECRET_SUFFIXES):
+                return name
+    return None
+
+
+def str_list(v, allow_empty=True):
+    return isinstance(v, list) and all(isinstance(x, str) and x.strip() for x in v) and (allow_empty or bool(v))
 
 
 def validate(a):
@@ -93,12 +139,41 @@ def validate(a):
 
     if not isinstance(a, dict):
         return ["the file is not a JSON object"], []
+    try:
+        json.dumps(a, allow_nan=False)
+    except ValueError:
+        E("the file contains NaN or Infinity: use a number or null (no data); the page cannot parse them")
+
+    def obj(name):
+        v = a.get(name)
+        if v is None:
+            return {}
+        if not isinstance(v, dict):
+            E(f"{name} must be an object, not {type(v).__name__}")
+            return {}
+        return v
+
+    def items(name):
+        """(index, item) of a list field; non-object items are errors, never tracebacks."""
+        v = a.get(name)
+        if v is None:
+            return []
+        if not isinstance(v, list):
+            E(f"{name} must be a list, not {type(v).__name__}")
+            return []
+        out = []
+        for i, x in enumerate(v):
+            if isinstance(x, dict):
+                out.append((i, x))
+            else:
+                E(f"{name}[{i}] must be an object, not {type(x).__name__ if x is not None else 'null'}")
+        return out
 
     lang = a.get("lang")
-    if lang not in LANGS:
-        W(f"lang '{lang}' has no interface dictionary; labels fall back to English (add an entry to UI in the template)")
+    if not is_in(lang, LANGS):
+        E(f"lang {lang!r} must be one of {', '.join(sorted(LANGS))} (the template has no labels for other languages)")
 
-    text = a.get("text") or {}
+    text = obj("text")
     for k in TEXT_KEYS:
         if not str(text.get(k, "")).strip():
             E(f"text.{k} is missing: every section needs a heading that states its point")
@@ -106,84 +181,110 @@ def validate(a):
         W("text contains '<': HTML is shown as plain text; use [[...]] to highlight words in the headline")
 
     # lenses
-    lenses = a.get("lenses") or []
-    if len(lenses) != 13:
-        W(f"{len(lenses)} lenses instead of 13")
-    for i, l in enumerate(lenses):
+    lens_items = items("lenses")
+    if isinstance(a.get("lenses"), list) and len(a["lenses"]) != 13:
+        W(f"{len(a['lenses'])} lenses instead of 13")
+    for i, l in lens_items:
         p = f"lenses[{i}]"
-        if l.get("i") not in ICONS:
+        if not is_in(l.get("i"), ICONS):
             E(f"{p}.i '{l.get('i')}' is not an icon id ({', '.join(sorted(ICONS))})")
-        if l.get("g") not in GROUPS:
+        if not is_in(l.get("g"), GROUPS):
             E(f"{p}.g '{l.get('g')}' is not a group ({', '.join(sorted(GROUPS))})")
         s = l.get("s")
-        if not isinstance(s, (int, float)) or not 0 <= s <= 100:
+        if not is_num(s) or not 0 <= s <= 100:
             E(f"{p}.s must be a number 0-100")
         if not l.get("k"):
             E(f"{p}.k (short name) is missing")
 
-    sources = a.get("sources") or []
-    src_names = {s.get("name") for s in sources} | {s.get("id") for s in sources if s.get("id")}
+    src_items = items("sources")
+    sources = [s for _, s in src_items]
+    src_names = {s.get(k) for s in sources for k in ("name", "id") if isinstance(s.get(k), str) and s.get(k)}
+
+    def src_ref(path, v):
+        """A src field must name a source by name or id."""
+        if v in (None, ""):
+            return
+        if not isinstance(v, str) or v not in src_names:
+            E(f"{path} {v!r} is not a source name or id")
 
     # header picture
-    funnel, leaks = a.get("funnel"), a.get("leaks")
+    funnel, leaks = items("funnel"), items("leaks")
     if funnel and leaks:
         E("use either funnel or leaks, not both")
     if funnel:
-        if len(funnel) < 2:
+        if len(a["funnel"]) < 2:
             E("funnel needs a base step and at least one more")
         hot = 0
-        for i, f in enumerate(funnel):
+        for i, f in funnel:
             n = f.get("n")
-            if n is not None and (not isinstance(n, (int, float)) or n < 0):
-                E(f"funnel[{i}].n must be a number or null (no data)")
+            if n is not None and (not is_num(n) or n < 0):
+                E(f"funnel[{i}].n must be a number 0 or more, or null (no data)")
             hot += bool(f.get("hot"))
         if hot > 1:
             W("more than one funnel step is marked as the constraint (hot)")
-        if all(f.get("n") is None for f in funnel) and not any(s.get("status") == "no" for s in a.get("sources", [])):
+        if all(f.get("n") is None for _, f in funnel) and not any(s.get("status") == "no" for s in sources):
             W("funnel has no numbers but no source is marked 'no': say which data is missing")
-    if leaks:
-        for i, f in enumerate(leaks):
-            for k in ("l", "t"):
-                if f.get(k) in (None, ""):
-                    E(f"leaks[{i}].{k} is missing")
-            if f.get("v") is not None and not f.get("b"):
-                E(f"leaks[{i}] has v but no base b")
-            if f.get("src") and f["src"] not in src_names:
-                E(f"leaks[{i}].src '{f['src']}' is not a source name or id")
+    for i, f in leaks:
+        if f.get("l") in (None, ""):
+            E(f"leaks[{i}].l is missing")
+        t, v, b = f.get("t"), f.get("v"), f.get("b")
+        if not is_num(t) or t <= 0:
+            E(f"leaks[{i}].t (target, %) must be a number above 0")
+        if v is not None and (not is_num(v) or v < 0):
+            E(f"leaks[{i}].v must be a number 0 or more, or null (no data)")
+        if b is not None and (not is_num(b) or b <= 0):
+            E(f"leaks[{i}].b (base) must be a number above 0, or null (no data)")
+        if v is not None and b is None:
+            E(f"leaks[{i}] has v but no base b")
+        src_ref(f"leaks[{i}].src", f.get("src"))
     if not funnel and not leaks:
         W("no funnel or leaks: the header has no picture")
 
     st = a.get("stage")
-    if st is not None and (not isinstance(st.get("cur"), int) or not 0 <= st["cur"] <= 4):
-        E("stage.cur must be 0-4 (Empathy, Stickiness, Virality, Revenue, Scale)")
+    if st is not None:
+        cur = st.get("cur") if isinstance(st, dict) else None
+        if not isinstance(cur, int) or isinstance(cur, bool) or not 0 <= cur <= 4:
+            E("stage must be an object whose cur is 0-4 (Empathy, Stickiness, Virality, Revenue, Scale)")
 
-    for i, r in enumerate(a.get("route") or []):
-        if r.get("st") not in ("ok", "warn", "bad"):
+    for i, r in items("route"):
+        if not is_in(r.get("st"), ("ok", "warn", "bad")):
             E(f"route[{i}].st must be ok, warn or bad")
 
     # opportunities
-    ops = a.get("ops") or []
-    detail, plans = a.get("detail") or {}, a.get("plans") or {}
+    raw_ops = a.get("ops")
+    if raw_ops is not None and not isinstance(raw_ops, list):
+        E(f"ops must be a list, not {type(raw_ops).__name__}")
+        raw_ops = []
+    ops = raw_ops or []
+    detail, plans = obj("detail"), obj("plans")
     if not ops:
         E("ops is empty")
-    keys = [o.get("key") for o in ops if isinstance(o, dict) and o.get("key")]
+    keys = []
+    for i, o in enumerate(ops):
+        if not isinstance(o, dict) or o.get("key") is None:
+            continue
+        k = o["key"]
+        if not isinstance(k, str) or not KEY.match(k) or k.isdigit():
+            E(f"ops[{i}].key {k!r} must be a lowercase slug like 'invite-on-thank-you' (a-z, 0-9, '-'; not a number)")
+        else:
+            keys.append(k)
     if len(keys) != len(set(keys)):
         E("ops[].key must be unique: it identifies an opportunity between runs")
-    for k in keys:
-        if not KEY.match(str(k)) or str(k).isdigit():
-            W(f"ops key '{k}' should be a lowercase slug like 'invite-on-thank-you' (not a number)")
     seen_pts = {}
     for i, o in enumerate(ops):
         p, oid = f"ops[{i}] (#{i + 1})", i + 1
+        if not isinstance(o, dict):
+            E(f"{p} must be an object")
+            continue
         for k in ("I", "C", "E"):
             v = o.get(k)
-            if not isinstance(v, int) or not 1 <= v <= 10:
+            if not isinstance(v, int) or isinstance(v, bool) or not 1 <= v <= 10:
                 E(f"{p}.{k} must be a whole number 1-10")
-        if o.get("x") not in ("opt", "ex"):
+        if not is_in(o.get("x"), ("opt", "ex")):
             E(f"{p}.x must be opt or ex")
-        if o.get("ev") not in ("obs", "hyp"):
+        if not is_in(o.get("ev"), ("obs", "hyp")):
             E(f"{p}.ev must be obs (observed) or hyp (hypothesis)")
-        if o.get("l") not in ICONS:
+        if not is_in(o.get("l"), ICONS):
             E(f"{p}.l '{o.get('l')}' is not an icon id")
         if not o.get("t") or not o.get("ln"):
             E(f"{p} needs t (title) and ln (lens label)")
@@ -193,16 +294,27 @@ def validate(a):
         if not d:
             E(f"{p} has no detail[\"{oid}\"]: every opportunity needs its evidence and steps")
             continue
-        if str(oid) in detail and o.get("key") in detail:
+        if not isinstance(d, dict):
+            E(f"detail[\"{oid}\"] must be an object")
+            continue
+        if str(oid) in detail and is_in(o.get("key"), detail):
             E(f"detail has both \"{oid}\" and \"{o['key']}\" for one opportunity: keep one")
         if not str(d.get("why", "")).strip():
             E(f"detail[\"{oid}\"].why is empty: every finding must point to evidence")
-        if len(d.get("steps") or []) < 2:
-            E(f"detail[\"{oid}\"].steps needs at least 2 concrete steps")
+        if not str_list(d.get("steps")) or len(d["steps"]) < 2:
+            E(f"detail[\"{oid}\"].steps needs at least 2 concrete steps (a list of strings)")
         for k in ("metric", "effort", "risk"):
             if not str(d.get(k, "")).strip():
                 E(f"detail[\"{oid}\"].{k} is missing")
-        for dep in d.get("depends") or []:
+        for k in ("alt", "copy", "accept"):
+            if d.get(k) is not None and not str_list(d[k]):
+                E(f"detail[\"{oid}\"].{k} must be a list of strings")
+        src_ref(f"detail[\"{oid}\"].src", d.get("src"))
+        deps = d.get("depends")
+        if deps is not None and not isinstance(deps, list):
+            E(f"detail[\"{oid}\"].depends must be a list of task ids like [\"T04\"]")
+            deps = []
+        for dep in deps or []:
             if isinstance(dep, int) and not isinstance(dep, bool):
                 W(f"detail[\"{oid}\"].depends item {dep} is a number: write it as \"T{dep:02d}\" (build_handoff converts it for now)")
                 dep = f"T{dep:02d}"
@@ -229,13 +341,21 @@ def validate(a):
           "list order decides which one gets a full plan, so check the scores")
     for oid in order[:3]:
         op = ops[oid - 1]
+        if not isinstance(op, dict):
+            continue
         pl = entry(plans, oid, op)
+        pl = pl if isinstance(pl, dict) else None  # non-objects are reported below
         if not pl or not all(str(pl.get(k, "")).strip() for k in ("h", "m", "t")):
             E(f"top-3 opportunity #{oid} needs plans[\"{oid}\"] with h (hypothesis), m (metric), t (cheapest test)")
-        d = entry(detail, oid, op) or {}
+        d = entry(detail, oid, op)
+        d = d if isinstance(d, dict) else {}
         for k in ("alt", "rtype", "thr", "pm"):
             if not d.get(k):
                 E(f"top-3 opportunity #{oid} needs detail.{k} (alternatives, risk type, threshold, pre-mortem)")
+        miss = [n for n, t in (("detail", d), ("plans", pl)) if t is not None and not t.get("src")]
+        if miss:
+            W(f"top-3 opportunity #{oid} has no src in {' and '.join(miss)}: name the source id or name "
+              "so the fact check (claims.py) can trace its claims")
         if not pl:
             continue
         exp = pl.get("exp")
@@ -245,11 +365,10 @@ def validate(a):
                 continue
             for k in ("base", "lift", "traffic"):
                 v = exp.get(k)
-                if v is not None and (not isinstance(v, (int, float)) or isinstance(v, bool) or v <= 0):
+                if v is not None and (not is_num(v) or v <= 0):
                     E(f"plans[\"{oid}\"].exp.{k} must be a positive number or null (no data)")
-            if exp.get("src") and exp["src"] not in src_names:
-                E(f"plans[\"{oid}\"].exp.src '{exp['src']}' is not a source name or id")
-            if all(isinstance(exp.get(k), (int, float)) for k in ("base", "lift", "traffic")) and not exp.get("src"):
+            src_ref(f"plans[\"{oid}\"].exp.src", exp.get("src"))
+            if all(is_num(exp.get(k)) for k in ("base", "lift", "traffic")) and not exp.get("src"):
                 E(f"plans[\"{oid}\"].exp has numbers but no src: name the source of the baseline and traffic")
             w = weeks_needed(exp)
             if w is not None and w > WEEKS_MAX:
@@ -258,6 +377,11 @@ def validate(a):
         elif AB.search(str(pl.get("t", ""))):
             W(f"top-3 opportunity #{oid} plans an A/B test but has no plans.exp {{base, lift, traffic}}: "
               "add it (or null values for no data) so the report shows whether the test can finish")
+    for k, pl in plans.items():
+        if not isinstance(pl, dict):
+            E(f"plans[\"{k}\"] must be an object {{h, m, t, src?, exp?}}")
+        else:
+            src_ref(f"plans[\"{k}\"].src", pl.get("src"))
 
     # sources and numbers
     if not sources:
@@ -265,47 +389,60 @@ def validate(a):
     audited = as_date(a.get("audited"))
     if a.get("audited") and not audited:
         E(f"audited '{a.get('audited')}' must be a date YYYY-MM-DD")
-    for i, s in enumerate(sources):
-        if s.get("status") not in STATUSES:
+    for i, s in src_items:
+        if not is_in(s.get("status"), STATUSES):
             E(f"sources[{i}].status must be ok, demo or no")
-        if s.get("via") is not None and s.get("via") not in VIA:
+        if s.get("via") is not None and not is_in(s.get("via"), VIA):
             E(f"sources[{i}].via '{s.get('via')}' must be one of {', '.join(sorted(VIA))}")
         if s.get("date") is not None:
             d = as_date(s["date"])
             if not d:
-                E(f"sources[{i}].date '{s['date']}' must be YYYY-MM-DD")
+                E(f"sources[{i}].date '{s['date']}' must be a real date YYYY-MM-DD")
             elif audited and (audited - d).days > 14:
                 W(f"sources[{i}] '{s.get('name')}' was read on {s['date']}, more than 14 days before the audit date: re-check it or say why")
-        if s.get("period") is not None and not PERIOD.match(str(s["period"])):
-            E(f"sources[{i}].period '{s['period']}' must be YYYY-MM-DD..YYYY-MM-DD")
-        if s.get("url") and SECRET.search(str(s["url"])):
-            E(f"sources[{i}].url carries a credential-like parameter (key=, token=…): remove it, keys never go into the report")
-        if len(str(s.get("note", ""))) > 80:
-            W(f"sources[{i}].note is {len(s['note'])} characters: keep it short (about 3 words) and put the period in `period`")
-    ids = [s.get("id") for s in sources if s.get("id")]
-    if len(ids) != len(set(ids)):
+        if s.get("period") is not None and not as_period(s["period"]):
+            E(f"sources[{i}].period '{s['period']}' must be YYYY-MM-DD..YYYY-MM-DD (real dates, start first)")
+        if s.get("url"):
+            bad = credential_param(s["url"])
+            if bad:
+                E(f"sources[{i}].url carries a credential ({bad}): remove it, keys and tokens never go into the report")
+        note = s.get("note")
+        if note is not None and not isinstance(note, str):
+            E(f"sources[{i}].note must be a string")
+        elif note and len(note) > 80:
+            W(f"sources[{i}].note is {len(note)} characters: keep it short (about 3 words) and put the period in `period`")
+    ids = [s.get("id") for s in sources if s.get("id") is not None]
+    if not all(isinstance(x, str) and x for x in ids):
+        E("sources[].id must be a non-empty string")
+    elif len(ids) != len(set(ids)):
         E("sources have duplicate ids")
-    for i, k in enumerate(a.get("kpis") or []):
+    for i, k in items("kpis"):
         v = str(k.get("v", ""))
         if not TOKENS.search(v) and re.search(r"\d", v):
-            if not k.get("src"):
+            src = k.get("src")
+            if not src:
                 E(f"kpis[{i}] '{k.get('v')}' has a number but no src: name the source it came from")
-            elif k["src"] not in src_names:
-                E(f"kpis[{i}].src '{k['src']}' is not in sources (by name or id)")
-            elif next((s for s in sources if k["src"] in (s.get("name"), s.get("id"))), {}).get("status") == "no":
-                E(f"kpis[{i}] cites '{k['src']}', which is marked as not available")
+            elif not is_in(src, src_names):
+                E(f"kpis[{i}].src {src!r} is not in sources (by name or id)")
+            elif next((s for s in sources if src in (s.get("name"), s.get("id"))), {}).get("status") == "no":
+                E(f"kpis[{i}] cites '{src}', which is marked as not available")
 
-    for i, q in enumerate(a.get("answers") or []):
+    for i, q in items("answers"):
         if not q.get("q") or not q.get("a"):
             E(f"answers[{i}] needs q and a (for a skipped question, a = the assumption taken)")
 
-    gl = a.get("glossary") or {}
+    gl = obj("glossary")
     for k, v in gl.items():
+        if not k.strip():
+            E("glossary has an empty term: every key must be a word or phrase")
+        if not isinstance(v, dict):
+            E(f"glossary['{k}'] must be an object {{g, d, aliases?}}")
+            continue
         if not v.get("g") or not v.get("d"):
             E(f"glossary['{k}'] needs g (short gloss) and d (definition)")
         al = v.get("aliases")
-        if al is not None and (not isinstance(al, list) or not all(isinstance(x, str) and x for x in al)):
-            E(f"glossary['{k}'].aliases must be a list of words")
+        if al is not None and not str_list(al):
+            E(f"glossary['{k}'].aliases must be a list of non-empty words")
     if not gl:
         W("glossary is empty: terms will have no tooltips")
 
@@ -325,20 +462,27 @@ def validate(a):
             if la.get("ready") is not None and not isinstance(la.get("ready"), bool):
                 E("launch.ready must be true or false")
             bl = la.get("blockers") or []
-            if not isinstance(bl, list) or not all(isinstance(x, str) and x.strip() for x in bl):
+            if not str_list(bl):
                 E("launch.blockers must be a list of strings")
             elif la.get("ready") is True and bl:
                 E("launch.ready is true but launch.blockers is not empty: set ready to false or clear the blockers")
             elif la.get("ready") is False and not bl:
                 W("launch.ready is false but no blockers are listed: name them in launch.blockers")
-    for i, pr in enumerate(a.get("prev") or []):
+    raw_prev = a.get("prev")
+    for i, pr in enumerate(raw_prev if isinstance(raw_prev, list) else []):
         if not isinstance(pr, dict) or not pr.get("t"):
             E(f"prev[{i}].t (the earlier finding) is missing")
             continue
-        if pr.get("st") not in PREV_ST:
+        if not is_in(pr.get("st"), PREV_ST):
             E(f"prev[{i}].st must be one of {', '.join(sorted(PREV_ST))}")
+    if raw_prev is not None and not isinstance(raw_prev, list):
+        E("prev must be a list")
     dids = []
-    for i, dd in enumerate(a.get("decisions") or []):
+    raw_dec = a.get("decisions")
+    if raw_dec is not None and not isinstance(raw_dec, list):
+        E("decisions must be a list")
+        raw_dec = []
+    for i, dd in enumerate(raw_dec or []):
         if not isinstance(dd, dict) or not dd.get("id") or not dd.get("what"):
             E(f"decisions[{i}] needs id and what")
         else:
@@ -352,7 +496,11 @@ def validate(a):
             m = rx.search(blob)
             if m:
                 W(f"opportunity #{i + 1} mentions decision {m.group(1)}: the owner already decided it; do not re-propose it")
-    for i, at in enumerate(a.get("attachments") or []):
+    raw_at = a.get("attachments")
+    if raw_at is not None and not isinstance(raw_at, list):
+        E("attachments must be a list")
+        raw_at = []
+    for i, at in enumerate(raw_at or []):
         if not isinstance(at, dict) or not at.get("name"):
             E(f"attachments[{i}].name is missing")
         elif at.get("rows") is not None and (not isinstance(at["rows"], int) or isinstance(at["rows"], bool) or at["rows"] < 0):

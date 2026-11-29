@@ -24,21 +24,21 @@ Headings state their point ("The journey breaks between teams"), not a topic ("C
 
 The full shape is in `audit.schema.json`; `scripts/validate_audit.py` checks it plus the skill's rules. The parts that are easy to get wrong:
 
-- `lang` (`uk` or `en`) picks the interface labels from the template's `UI` dictionary (navigation, filters, table heads, plan labels, matrix quadrants, stage names, lens groups). For another language, add an entry with the same keys.
+- `lang` (`uk` or `en`) picks the interface labels from the template's `UI` dictionary (navigation, filters, table heads, plan labels, matrix quadrants, stage names, lens groups). Any other value is a validation error; for another language, add an entry with the same keys to the template and to `LANGS` in validate_audit.py.
 - `text` holds the report's own words: `label` (small note at the top, e.g. "sample data"), `headline`, `lead`, `funnelNote`, a heading `…H` and intro `…P` per section (`lenses`, `journey`, `matrix`, `ops`, `next`, `plan`, `data`), `how` (list of steps), `footer`. Tokens `{health}`, `{qw}` (quick wins), `{n}` (opportunities), `{conf}` are filled in; `[[words]]` turns red. All text is escaped, so HTML shows as text. A missing or empty key removes that element.
 - `kpis`: up to 4 `{v, l, hot?, src?}`. A value with a literal number needs `src` = the `id` or `name` of an entry in `sources`. Words inside a value ("31 days") render in the text font; in Ukrainian write "48/50", not "48 з 50" (the display font's "з" reads as 3).
 - `funnel`: `[{l, n, hot?, note?, sub?}]`. The first item is the base and is not drawn. `n: null` = no data: a hatched bar and a dash. Never put a guessed number there.
 - `stage`: `{cur, note}`; `cur` 0 Empathy … 4 Scale.
-- `ops`: `{key?, t, l, ln, x: "opt"|"ex", ev: "obs"|"hyp", I, C, E}`; ids are 1-based positions and task ids follow them (T01…). `key` is an optional stable slug carried between runs. `detail` and `plans` are keyed by the id as a string or by the key. `detail.depends` lists task ids that exist ("T04"). `plans.exp {base, lift, traffic, src}` sizes an A/B test. Points with the same effort and impact are spread around the spot on the matrix automatically.
+- `ops`: `{key?, t, l, ln, x: "opt"|"ex", ev: "obs"|"hyp", I, C, E}`; ids are 1-based positions and task ids follow them (T01…). `key` is an optional stable slug carried between runs (lowercase letters, digits and `-`, not only digits; anything else is an error). `detail` and `plans` are keyed by the id as a string or by the key. `detail.src` and `plans.src` name the source id or name behind the evidence and the plan: the top 3 need both so their factual claims can be traced (claims.py reads the nearest `src`) (the plan body shows it as a small "Source" line). `detail.depends` lists task ids that exist ("T04"). `plans.exp {base, lift, traffic, src}` sizes an A/B test. Points with the same effort and impact are spread around the spot on the matrix automatically.
 - `answers`: `{q, a, skipped?}`; a skipped one states the assumption in `a`.
-- `sources`: `{id?, name, note, status: "ok"|"demo"|"no", url?, date?, period?, via?}`. `note` is about 3 words; `period` is `YYYY-MM-DD..YYYY-MM-DD`; `via` is opened, api, export, snippet, snapshot or lab. URLs never carry keys or tokens.
-- `glossary`: `{term: {g: short gloss, d: definition, aliases?: [inflected forms]}}`.
+- `sources`: `{id?, name, note, status: "ok"|"demo"|"no", url?, date?, period?, via?}`. `note` is about 3 words; `period` is `YYYY-MM-DD..YYYY-MM-DD`; `via` is opened, api, export, snippet, snapshot or lab. URLs never carry credentials: query or fragment parameters such as key, api_key, token, access_token, client_secret, secret, password, sig/signature, auth or X-Amz-Signature, and `user:password@`, are validation errors.
+- `glossary`: `{term: {g: short gloss, d: definition, aliases?: [inflected forms]}}`. Terms and aliases are non-empty.
 - Shared with the whole audit family (all optional): `skill` ("product-lens-audit"), `site`, `audited` and `next_audit` (YYYY-MM-DD), `launch {candidate, baseline?, ready?, blockers?}`, `prev [{id, t, st, note, src}]` with st fixed | partial | open | new | na | decided, `decisions [{id, what, cost?, src?}]`, `attachments [{name, path?, rows?, note?}]`.
 - Percentages are formatted by the template and build_handoff: 2 decimals below 1 %, 1 decimal below 10 %, whole numbers above.
 
 ## Leaks vs target (variant of the header picture)
 
-When the problems are not steps of one funnel (search CTR, returning readers, ad deals, or a B2B journey across search, analytics and CRM), use `leaks` instead of `funnel`: `[{l, v, b, t, sub?, src?}]` - `v` of base `b` against a proposed target `t` %. `v: null` shows "no data". Say in `funnelNote` that the target is a suggested benchmark, not an industry standard.
+When the problems are not steps of one funnel (search CTR, returning readers, ad deals, or a B2B journey across search, analytics and CRM), use `leaks` instead of `funnel`: `[{l, v, b, t, sub?, src?}]` - `v` of base `b` against a proposed target `t` %. `v: null` shows "no data". `v` is 0 or more, `b` and `t` above 0 (finite numbers); `v` needs `b`. Say in `funnelNote` that the target is a suggested benchmark, not an industry standard.
 
 ## Tooltips for terms
 

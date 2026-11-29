@@ -8,9 +8,12 @@ Plain Markdown, no design: context, sources, constraints, then one task per
 opportunity in priority order with evidence, steps, acceptance criteria and a
 way to verify. In launch-readiness mode the verdict and blockers come first.
 Optional tasks.json carries the same tasks in the audit family's shared shape:
-{skill, version, site, audited, launch?, tasks: [{id, title, priority, ice, type,
-owner, depends_on, steps, accept, verify, evidence, status?, ...}], previous?,
-decisions?, attachments?, next_audit?}. Standard library only.
+{skill, version, site, audited, launch?, tasks: [{id, title, priority, ice_rank,
+execution_order, ice, type, owner, depends_on, steps, accept, verify, evidence,
+status?, ...}], previous?, decisions?, attachments?, next_audit?}. `priority` and
+`ice_rank` are the ICE order (the report's top 3 are ice_rank 1-3); the list and
+`execution_order` follow ICE but put every task after the ones it depends on.
+Standard library only.
 """
 import argparse
 import json
@@ -20,7 +23,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from validate_audit import validate, entry, weeks_needed  # noqa: E402
+from validate_audit import validate, entry, weeks_needed, ice  # noqa: E402
 
 SKILL, VERSION = "product-lens-audit", "1.4.0"
 PREV_ORDER = ["fixed", "partial", "open", "new", "decided", "na"]
@@ -70,7 +73,7 @@ L = {
                context="Context", finding="Main finding", stage="Product stage", answers="Owner answers and assumptions", skipped="skipped",
                sources="Data sources", missing="Missing, so lower confidence", rules="Rules for the implementer", tasks="Tasks",
                order="Suggested order", type_o="optimize", type_x="explore", ev_o="observed", ev_h="hypothesis",
-               lens="Lens", ice="ICE", type="Type", evidence="Evidence", why="Evidence", steps="Steps", accept="Acceptance criteria",
+               lens="Lens", ice="ICE", ice_rank="ICE rank", ice_col="ICE (rank)", source="source", type="Type", evidence="Evidence", why="Evidence", steps="Steps", accept="Acceptance criteria",
                verify="How to verify", metric="Metric", effort="Effort", risk="Risk / guardrail", alt="Alternatives rejected",
                pm="Pre-mortem", hypo="Hypothesis", copy="Copy variants", top="top 3", dep="Depends on", task="Task", conf="Confidence", glossary="Glossary",
                stages=["Empathy", "Stickiness", "Virality", "Revenue", "Scale"],
@@ -90,7 +93,7 @@ L = {
                context="Контекст", finding="Головна знахідка", stage="Етап продукту", answers="Відповіді власника й припущення", skipped="пропущено",
                sources="Джерела даних", missing="Бракує, тому впевненість нижча", rules="Правила для виконавця", tasks="Задачі",
                order="Рекомендований порядок", type_o="оптимізація", type_x="дослідження", ev_o="спостережено", ev_h="гіпотеза",
-               lens="Лінза", ice="ICE", type="Тип", evidence="Доказ", why="Доказ", steps="Кроки", accept="Критерії приймання",
+               lens="Лінза", ice="ICE", ice_rank="ранг ICE", ice_col="ICE (ранг)", source="джерело", type="Тип", evidence="Доказ", why="Доказ", steps="Кроки", accept="Критерії приймання",
                verify="Як перевірити", metric="Метрика", effort="Зусилля", risk="Ризик / запобіжник", alt="Відкинуті альтернативи",
                pm="Pre-mortem", hypo="Гіпотеза", copy="Варіанти тексту", top="топ-3", dep="Залежить від", task="Задача", conf="Впевненість", glossary="Глосарій",
                stages=["Емпатія", "Утримання", "Вірусність", "Дохід", "Масштаб"],
@@ -121,6 +124,8 @@ def build(a):
     detail, plans = a.get("detail") or {}, a.get("plans") or {}
     lenses = a.get("lenses") or []
     sources = a.get("sources") or []
+    names = {s.get(k): s.get("name") for s in sources for k in ("id", "name") if isinstance(s.get(k), str)}
+    src_label = lambda k: names.get(k) or k  # noqa: E731
     health = round(sum(l.get("s", 0) for l in lenses) / len(lenses)) if lenses else 0
     conf = round(sum({"ok": 1, "demo": .6}.get(s.get("status"), 0) for s in sources) / len(sources) * 100) if sources else 0
     qw = sum(1 for o in ops if o.get("I", 0) >= 6 and 11 - o.get("E", 0) <= 5)
@@ -143,19 +148,21 @@ def build(a):
             type="explore" if o.get("x") == "ex" else "optimize",
             evidence_type="hypothesis" if o.get("ev") == "hyp" else "observed",
             impact=o.get("I"), confidence=o.get("C"), ease=o.get("E"),
-            ice=o.get("I", 0) * o.get("C", 0) * o.get("E", 0),
+            ice=ice(o),
             evidence=d.get("why", ""), steps=d.get("steps") or [], acceptance=accept,
             verify=p.get("t") or (d.get("verify") or ""), hypothesis=p.get("h", ""),
             metric=d.get("metric", ""), effort=d.get("effort", ""), risk=d.get("risk", ""),
             alternatives=d.get("alt") or [], risk_type=d.get("rtype", ""), pre_mortem=d.get("pm", ""),
             copy=d.get("copy") or [], depends_on=[dep_id(x) for x in d.get("depends") or []],
-            owner=d.get("owner") or "", experiment=p.get("exp"), weeks=weeks_needed(p["exp"]) if p.get("exp") else None,
+            owner=d.get("owner") or "", source=d.get("src") or p.get("src") or "", experiment=p.get("exp"), weeks=weeks_needed(p["exp"]) if p.get("exp") else None,
         ))
         st = status.get(o.get("key") or "") or status.get(f"T{i:02d}")
         if st:
             tasks[-1]["status"] = st
     tasks.sort(key=lambda x: (-x["ice"], x["n"]))
-    # dependencies first: a task never comes before what it depends on
+    for rank, tk in enumerate(tasks, 1):
+        tk["ice_rank"] = tk["priority"] = rank  # the report's order; top 3 = ice_rank 1-3
+    # execution order: ICE order, but a task never comes before what it depends on
     by_id, done, ordered = {tk["id"]: tk for tk in tasks}, set(), []
     def place(tk, seen=()):
         if tk["id"] in done or tk["id"] in seen:
@@ -168,9 +175,8 @@ def build(a):
     for tk in tasks:
         place(tk)
     tasks = ordered
-    for rank, tk in enumerate(tasks, 1):
-        tk["rank"] = rank
-        tk["priority"] = rank
+    for pos, tk in enumerate(tasks, 1):
+        tk["execution_order"] = pos
 
     out = []
     w = out.append
@@ -266,19 +272,19 @@ def build(a):
     w(f"## {t['order']}")
     w("")
     has_st = any(tk.get("status") for tk in tasks)
-    w(f"| # | ID | {t['task']} | {t['ice']} | {t['type']} | {t['evidence']} |" + (f" {t['status']} |" if has_st else ""))
+    w(f"| # | ID | {t['task']} | {t['ice_col']} | {t['type']} | {t['evidence']} |" + (f" {t['status']} |" if has_st else ""))
     w("|---|---|---|---|---|---|" + ("---|" if has_st else ""))
     for tk in tasks:
-        top = f" ({t['top']})" if tk["rank"] <= 3 else ""
+        top = f" ({t['top']})" if tk["ice_rank"] <= 3 else ""
         st = f" {t['prev_st'].get(tk.get('status'), '—') if tk.get('status') else '—'} |" if has_st else ""
-        w(f"| {tk['rank']} | {tk['id']} | {cell(tk['title'])}{top} | {tk['ice']} | {t['type_x'] if tk['type'] == 'explore' else t['type_o']} | {t['ev_h'] if tk['evidence_type'] == 'hypothesis' else t['ev_o']} |{st}")
+        w(f"| {tk['execution_order']} | {tk['id']} | {cell(tk['title'])}{top} | {tk['ice']} ({tk['ice_rank']}) | {t['type_x'] if tk['type'] == 'explore' else t['type_o']} | {t['ev_h'] if tk['evidence_type'] == 'hypothesis' else t['ev_o']} |{st}")
     w("")
     w(f"## {t['tasks']}")
     for tk in tasks:
         w("")
-        w(f"### {tk['rank']}. {tk['id']} — {tk['title']}")
+        w(f"### {tk['execution_order']}. {tk['id']} — {tk['title']}" + (f" ({t['top']})" if tk["ice_rank"] <= 3 else ""))
         w("")
-        w(f"- {t['lens']}: {tk['lens']} · {t['ice']} {tk['ice']} = {tk['impact']}×{tk['confidence']}×{tk['ease']} · {t['type']}: {t['type_x'] if tk['type'] == 'explore' else t['type_o']} · {t['ev_h'] if tk['evidence_type'] == 'hypothesis' else t['ev_o']}")
+        w(f"- {t['lens']}: {tk['lens']} · {t['ice']} {tk['ice']} = {tk['impact']}×{tk['confidence']}×{tk['ease']} ({t['ice_rank']} {tk['ice_rank']}) · {t['type']}: {t['type_x'] if tk['type'] == 'explore' else t['type_o']} · {t['ev_h'] if tk['evidence_type'] == 'hypothesis' else t['ev_o']}")
         if tk["key"]:
             w(f"- {t['key']}: `{tk['key']}`" + (f" · {t['status']}: {t['prev_st'].get(tk['status'], tk['status'])}" if tk.get("status") else ""))
         if tk["owner"]:
@@ -289,7 +295,7 @@ def build(a):
             w(f"- {t['dep']}: {', '.join(tk['depends_on'])}")
         w("")
         if tk["evidence"]:
-            w(f"**{t['why']}.** {tk['evidence']}")
+            w(f"**{t['why']}.** {tk['evidence']}" + (f" ({t['source']}: {src_label(tk['source'])})" if tk["source"] else ""))
             w("")
         if tk["hypothesis"]:
             w(f"**{t['hypo']}.** {tk['hypothesis']}")
@@ -352,11 +358,11 @@ def tasks_json(audit, tasks):
     out["rules"] = audit.get("rules") or L.get(lang, L["en"])["default_rules"]
     rows = []
     for tk in tasks:
-        row = {k: tk[k] for k in ("id", "key", "title", "priority", "ice", "type", "owner", "depends_on", "steps") if k in tk}
+        row = {k: tk[k] for k in ("id", "key", "title", "priority", "ice_rank", "execution_order", "ice", "type", "owner", "depends_on", "steps") if k in tk}
         row.update(accept=tk["acceptance"], verify=tk["verify"], evidence=tk["evidence"])
         if tk.get("status"):
             row["status"] = tk["status"]
-        row.update({k: v for k, v in tk.items() if k not in row and k not in ("acceptance", "n", "rank")})
+        row.update({k: v for k, v in tk.items() if k not in row and k not in ("acceptance", "n")})
         rows.append(row)
     out["tasks"] = rows
     for src, dst in (("prev", "previous"), ("decisions", "decisions"), ("attachments", "attachments"), ("next_audit", "next_audit")):
@@ -372,15 +378,23 @@ def main():
     ap.add_argument("--json", help="also write tasks as JSON for a tracker")
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
-    with open(a.audit, encoding="utf-8") as f:
-        audit = json.load(f)
+    try:
+        with open(a.audit, encoding="utf-8") as f:
+            audit = json.load(f)
+    except (OSError, ValueError) as e:
+        print(f"[ERROR] cannot read {a.audit}: {e}")
+        return 1
     err, _ = validate(audit)
-    if err and not a.force:
+    if err and (not a.force or not isinstance(audit, dict)):
         for e in err:
             print("[ERROR]", e)
         print("Not built. Fix audit.json or pass --force.")
         return 1
-    md, tasks = build(audit)
+    try:
+        md, tasks = build(audit)
+    except (AttributeError, KeyError, TypeError, ValueError, IndexError) as e:
+        print(f"[ERROR] --force could not build from invalid data ({type(e).__name__}: {e}); fix the errors above")
+        return 1
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(md)
     if a.json:
