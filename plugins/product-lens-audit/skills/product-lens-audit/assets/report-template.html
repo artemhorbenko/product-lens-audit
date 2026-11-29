@@ -11,10 +11,10 @@
 /* VOICE work: an audit report read by a product team, dense and calm
    IDEA an annual-report spread: finding as headline, one solid vermilion mass marks the constraint
    PICTURE the journey funnel with step conversion, the constraint bar in vermilion; then lens radar, journey route, impact/effort matrix
-   COLOUR white / black ink, vermilion #ff4a1c for the constraint and top bets, amber for warnings; night on #120d0b
+   COLOUR white / black ink, vermilion #ff4a1c for the constraint and top bets, amber for warnings (#9a5f00 text/marks, #d98a00 only as a labelled fill); every red/amber status also has a glyph or word; night on #120d0b
    TYPE Sofia Sans Condensed 800 for titles and figures + Sofia Sans for text (both Cyrillic)
    LAYOUT laptop: title + 4 figures across, funnel full width; then two-column bands. phone: everything stacks, tables become cards */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f4efe9);--mute:light-dark(#5d5a57,#b3aca5);--line:light-dark(#e6e2de,#2e2622);--soft:light-dark(#f6f3f0,#1c1512);--red:light-dark(#ff4a1c,#ff6a43);--amber:light-dark(#d98a00,#f2b23a);--ok:light-dark(#111111,#f4efe9)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120d0b);--ink:light-dark(#111111,#f4efe9);--mute:light-dark(#5d5a57,#b3aca5);--line:light-dark(#e6e2de,#2e2622);--soft:light-dark(#f6f3f0,#1c1512);--red:light-dark(#ff4a1c,#ff6a43);--amber:light-dark(#9a5f00,#f2b23a);--amberF:light-dark(#d98a00,#f2b23a);--ok:light-dark(#111111,#f4efe9)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
@@ -60,20 +60,20 @@ svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;font-family:"Sofia
 .lens{display:grid;grid-template-columns:22px minmax(0,9em) minmax(0,1fr) 2.4em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
 .meter{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
 .meter i{display:block;height:100%;border-radius:99px;background:var(--ink)}
-.meter i.low{background:var(--red)}.meter i.mid{background:var(--amber)}
+.meter i.low{background:var(--red)}.meter i.mid{background:var(--amberF)}
 .lens b{font-family:"Sofia Sans Condensed",sans-serif;font-size:18px;text-align:right}
 .route{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));margin-top:26px;position:relative}
 .route::before{content:"";position:absolute;left:6%;right:6%;top:21px;height:4px;background:var(--line)}
 .stop{position:relative;text-align:center;padding:0 6px}
 .dot{width:46px;height:46px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;border:4px solid var(--bg);background:var(--ink);color:var(--bg);font-weight:800;position:relative}
 .alt .dot{border-color:var(--soft)}
-.stop.warn .dot{background:var(--amber);color:#111}
+.stop.warn .dot{background:var(--amberF);color:#111}
 .stop.bad .dot{background:var(--red);color:#fff}
 .stop h3{font-size:15px}
 .stop p{font-size:13px;color:var(--mute);margin:0}
 .who{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
 .legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--mute);margin-top:18px}
-.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.legend span::before{content:var(--g,"");font-size:10px;line-height:12px;text-align:center;color:#fff;display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
 .chip{font:inherit;font-size:14px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -96,8 +96,11 @@ tr.top td:first-child{color:var(--red);font-weight:800}
 .card dl{margin:10px 0 0;font-size:15px}
 .card dt{font-size:13px;color:var(--mute)}
 .card dd{margin:0 0 10px}
-.src{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;font-size:15px;margin-top:12px}
-.src span:nth-child(even){white-space:nowrap;font-size:13px;font-weight:700}
+.src{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:6px 16px;font-size:15px;margin-top:12px}
+.src>span{overflow-wrap:anywhere;min-width:0}
+.src>span:nth-child(even){font-size:13px;font-weight:700;text-align:right;max-width:16em}
+.src small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+.src a{color:inherit}
 .st-ok{color:var(--ink)}.st-demo{color:var(--amber)}.st-no{color:var(--red)}
 .conf{margin-top:18px}
 .conf .meter{height:12px}
@@ -110,13 +113,13 @@ footer{font-size:13px;color:var(--mute)}
 @media(max-width:600px){.step{grid-template-columns:minmax(0,1fr) 4.5em}.step .track{grid-column:1/-1;grid-row:2}.note{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.ice{width:9em}}
 .seg{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin-top:26px}
 .seg i{height:56px;border-radius:3px;background:var(--ink)}
-.seg i.p{background:var(--amber)}
+.seg i.p{background:var(--amberF)}
 .seg i.n{background:transparent;border:2px solid var(--red)}
 .checks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 40px;margin-top:18px}
 .chk{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .chk small{display:block;color:var(--mute);font-size:13px}
 .mk{width:20px;height:20px;border-radius:50%;margin-top:2px;background:var(--ink)}
-.mk.p{background:var(--amber)}.mk.n{background:transparent;border:2px solid var(--red)}
+.mk.p{background:var(--amberF)}.mk.n{background:transparent;border:2px solid var(--red)}
 .st-pend{color:var(--amber)}
 @media(max-width:700px){.checks{grid-template-columns:minmax(0,1fr)}.seg i{height:40px}}
 .plan{margin-top:20px;border-top:2px solid var(--ink)}
@@ -171,6 +174,28 @@ footer{font-size:13px;color:var(--mute)}
 .step.nd .pct{color:var(--mute)}
 .step.nd .note{position:static;transform:none;margin-left:14px}
 .demo{border-radius:12px}
+.kpi .num .kw{display:inline;font:700 .4em/1 "Sofia Sans",system-ui,sans-serif;letter-spacing:0;color:inherit}
+.sttag{display:inline-block;font-size:12px;font-weight:700;margin-left:6px}
+.sttag.warn{color:var(--amber)}.sttag.bad{color:var(--red)}
+.launch{margin-top:18px;border:2px solid var(--ink);padding:12px 16px;display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:4px 18px;align-items:start;max-width:960px}
+.launch.no{border-color:var(--red)}
+.launch .vd{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:22px;white-space:nowrap}
+.launch.no .vd{color:var(--red)}
+.launch small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+.launch ol{margin:4px 0 0;padding-left:1.2em;font-size:15px}
+@media(max-width:600px){.launch{grid-template-columns:minmax(0,1fr)}}
+.since{border-top:1px solid var(--line)}
+.pcount{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pcount span{border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px}
+.pcount b{font-family:"Sofia Sans Condensed",sans-serif;font-size:18px;margin-right:4px}
+.pst{white-space:nowrap;font-size:13px;font-weight:700}
+.pst.open,.pst.new{color:var(--red)}.pst.partial{color:var(--amber)}.pst.na,.pst.decided{color:var(--mute)}
+.extra h3{margin-top:22px}
+.extra ul{margin:6px 0 0;padding-left:1.2em;font-size:15px}
+.extra li{margin-bottom:4px;overflow-wrap:anywhere}
+.extra small{color:var(--mute)}
+.feas.long{color:var(--red)}
+.extra code,#ptbody code{font:inherit;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -195,6 +220,7 @@ footer{font-size:13px;color:var(--mute)}
 <span class="demo" data-t="label"></span>
 <h1 data-t="headline"></h1>
 <p class="lead" data-t="lead"></p>
+<div class="launch" id="launch" role="group" data-i18n-aria="aLaunch" aria-label=""></div>
 <div class="kpis" id="kpis"></div>
 <div class="funnel" id="funnel" data-i18n-aria="aFunnel" aria-label=""></div>
 <p class="lead" style="font-size:14px" data-t="funnelNote"></p>
@@ -202,9 +228,16 @@ footer{font-size:13px;color:var(--mute)}
 </div></header>
 
 <nav class="nav" data-i18n-aria="aNav" aria-label="">
-<a href="#lenses" data-i18n="navLenses"></a><a href="#journey" data-i18n="navJourney"></a><a href="#matrix" data-i18n="navMatrix"></a><a href="#ops" data-i18n="navOps"></a><a href="#next" data-i18n="navNext"></a><a href="#plan" data-i18n="navPlan"></a><a href="#data" data-i18n="navData"></a>
+<a href="#since" data-i18n="navSince" id="navSince"></a><a href="#lenses" data-i18n="navLenses"></a><a href="#journey" data-i18n="navJourney"></a><a href="#matrix" data-i18n="navMatrix"></a><a href="#ops" data-i18n="navOps"></a><a href="#next" data-i18n="navNext"></a><a href="#plan" data-i18n="navPlan"></a><a href="#data" data-i18n="navData"></a>
 </nav>
 <div id="tip" role="tooltip"></div>
+
+<section class="band since" id="since"><div class="wrap">
+<h2 data-i18n="since"></h2>
+<p data-t="sinceP"></p>
+<div class="pcount" id="pcount"></div>
+<div class="scroll"><table class="stack"><thead><tr><th>ID</th><th data-i18n="thPrev"></th><th data-i18n="thSt"></th><th data-i18n="thNote"></th></tr></thead><tbody id="ptbody"></tbody></table></div>
+</div></section>
 
 <section class="band alt" id="lenses"><div class="wrap">
 <h2 data-t="lensesH"></h2>
@@ -219,7 +252,7 @@ footer{font-size:13px;color:var(--mute)}
 <h2 data-t="journeyH"></h2>
 <p data-t="journeyP"></p>
 <div class="route" id="route"></div>
-<div class="legend"><span style="--c:var(--ink)" data-i18n="lgOk"></span><span style="--c:var(--amber)" data-i18n="lgWarn"></span><span style="--c:var(--red)" data-i18n="lgBad"></span></div>
+<div class="legend"><span style="--c:var(--ink)" data-i18n="lgOk"></span><span style="--c:var(--amberF);--g:'!'" data-i18n="lgWarn"></span><span style="--c:var(--red);--g:'✕'" data-i18n="lgBad"></span></div>
 </div></section>
 
 <section class="band alt" id="matrix"><div class="wrap">
@@ -260,6 +293,7 @@ footer{font-size:13px;color:var(--mute)}
 <div class="conf"><div class="lens" style="grid-template-columns:minmax(0,9em) minmax(0,1fr) 3em"><span data-i18n="conf"></span><div class="meter"><i id="confBar"></i></div><b id="confNum"></b></div></div>
 <h3 style="margin-top:22px" data-i18n="answers"></h3>
 <dl class="answers" id="answers"></dl>
+<div class="extra" id="extra"></div>
 </div>
 <div class="src" id="src"></div>
 </div>
@@ -970,7 +1004,12 @@ const UI={
   why:"Чому це тут",todo:"Що зробити",metric:"Метрика",effort:"Зусилля",risk:"Ризик",rtype:"Тип ризику",thr:"Поріг успіху",pm:"Pre-mortem",alt:"Розглянуті альтернативи",copy:"Варіанти тексту",
   stageLbl:"Етап продукту (Lean Analytics)",stages:["Емпатія","Утримання","Вірусність","Дохід","Масштаб"],
   groups:{opt:"Покращити систему",disc:"Правильна проблема",grow:"Рости інакше",game:"Змінити гру",prot:"Захист цінності"},
-  qWin:"Швидкі перемоги",qBig:"Великі ставки",qSmall:"Дрібниці",qPit:"Пастки часу",axE:"Зусилля →",axI:"Вплив →",noData:"немає даних",target:"ціль"},
+  qWin:"Швидкі перемоги",qBig:"Великі ставки",qSmall:"Дрібниці",qPit:"Пастки часу",axE:"Зусилля →",axI:"Вплив →",noData:"немає даних",target:"ціль",
+  navSince:"Від минулого аудиту",since:"Від минулого аудиту",thPrev:"Попередня знахідка",thSt:"Статус",thNote:"Примітка",aLaunch:"Готовність до запуску",
+  launchLbl:"Готовність до запуску",cand:"Кандидат",base:"База (живий сайт)",ready:"✓ Готово до запуску",notReady:"✕ Не готово",pending:"? Вердикт не винесено",blk:["блокер","блокери","блокерів"],
+  pst:{fixed:"✓ виправлено",partial:"◐ частково",open:"✕ досі відкрито",new:"+ нове",na:"— не стосується",decided:"■ рішення власника"},
+  decisions:"Вирішено власником — не пропонуємо знову",cost:"ціна",attach:"Додатки",rows:["рядок","рядки","рядків"],nextAudit:"Повторити аудит",audited:"Дата аудиту",
+  feas:"Чи встигне тест",weeks:["тиждень","тижні","тижнів"],perWeek:"відвідувачів/тиждень",baseConv:"база",lift:"приріст",tooLong:"задовго для A/B: оберіть інший тип тесту",srcSt:{ok:"✓",demo:"◐",no:"✕"}},
  en:{locale:"en-US",navLenses:"Lenses",navJourney:"Journey",navMatrix:"Matrix",navOps:"Opportunities",navNext:"Next steps",navPlan:"Full plan",navData:"Data",
   aNav:"Sections",aFunnel:"Funnel",aStage:"Product stage",aRadar:"Lens scores radar",aMatrix:"Impact–effort matrix",aFilter:"Filter",
   lgOk:"Works",lgWarn:"Friction",lgBad:"Blocks growth",fAll:"All",fOpt:"Optimize",fEx:"Explore",thOp:"Opportunity",thLens:"Lens",thType:"Type",
@@ -980,7 +1019,12 @@ const UI={
   why:"Why it is here",todo:"What to do",metric:"Metric",effort:"Effort",risk:"Risk",rtype:"Risk type",thr:"Success threshold",pm:"Pre-mortem",alt:"Alternatives considered",copy:"Copy variants",
   stageLbl:"Product stage (Lean Analytics)",stages:["Empathy","Stickiness","Virality","Revenue","Scale"],
   groups:{opt:"Improve the system",disc:"Right problem",grow:"Grow differently",game:"Change the game",prot:"Protect value"},
-  qWin:"Quick wins",qBig:"Big bets",qSmall:"Small fixes",qPit:"Time sinks",axE:"Effort →",axI:"Impact →",noData:"no data",target:"target"}
+  qWin:"Quick wins",qBig:"Big bets",qSmall:"Small fixes",qPit:"Time sinks",axE:"Effort →",axI:"Impact →",noData:"no data",target:"target",
+  navSince:"Since last audit",since:"Since the last audit",thPrev:"Earlier finding",thSt:"Status",thNote:"Note",aLaunch:"Launch readiness",
+  launchLbl:"Launch readiness",cand:"Candidate",base:"Baseline (live today)",ready:"✓ Ready to launch",notReady:"✕ Not ready",pending:"? No verdict yet",blk:["blocker","blockers"],
+  pst:{fixed:"✓ fixed",partial:"◐ partly fixed",open:"✕ still open",new:"+ new",na:"— no longer applies",decided:"■ owner decision"},
+  decisions:"Decided by the owner — not re-proposed",cost:"cost",attach:"Attachments",rows:["row","rows"],nextAudit:"Re-run on",audited:"Audited",
+  feas:"Can the test finish",weeks:["week","weeks"],perWeek:"visitors/week",baseConv:"base",lift:"lift",tooLong:"too long for an A/B test: use another test type",srcSt:{ok:"✓",demo:"◐",no:"✕"}}
 };
 const L=UI[(document.documentElement.lang||"en").slice(0,2)]||UI.en;
 document.querySelectorAll("[data-i18n]").forEach(e=>e.textContent=L[e.dataset.i18n]);
@@ -988,15 +1032,24 @@ document.querySelectorAll("[data-i18n-aria]").forEach(e=>e.setAttribute("aria-la
 const esc=v=>String(v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const deep=v=>typeof v=="string"?esc(v):Array.isArray(v)?v.map(deep):v&&typeof v=="object"?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,deep(x)])):v;
 const RAW=JSON.parse(document.getElementById("audit").textContent),D=deep(RAW);
+// plural: uk/ru [one, few, many], others [one, many]
+const plu=(n,f)=>{n=Math.abs(n);if(f.length<3)return n==1?f[0]:f[1];const a=n%10,b=n%100;return a==1&&b!=11?f[0]:a>=2&&a<=4&&(b<12||b>14)?f[1]:f[2]};
+// percent: 1 significant digit below 0.01, 2 decimals below 1, 1 decimal below 10, else whole
+const pct=x=>{const o=x==0?{maximumFractionDigits:0}:x<0.01?{maximumSignificantDigits:1}:x<1?{minimumFractionDigits:2,maximumFractionDigits:2}:x<10?{maximumFractionDigits:1}:{maximumFractionDigits:0};return x.toLocaleString(L.locale,o)+"%"};
+// weeks an A/B test needs: two proportions, 5% two-sided, 80% power, 50/50 split (same as validate_audit.weeks_needed)
+const weeks=e=>{if(!e)return null;const p1=e.base/100,p2=p1*(1+e.lift/100),tr=e.traffic;if(!(p1>0&&p1<1&&p2>0&&p2<1&&tr>0&&p1!=p2))return null;const pb=(p1+p2)/2,n=Math.ceil((1.959964*Math.sqrt(2*pb*(1-pb))+0.841621*Math.sqrt(p1*(1-p1)+p2*(1-p2)))**2/(p2-p1)**2);return Math.ceil(2*n/tr)};
+const kw=v=>String(v).split(/(\s+)/).map(w=>/\p{L}/u.test(w)&&!/\d/.test(w)?`<small class="kw">${w}</small>`:w).join("");
 if(RAW.title)document.title=RAW.title;
 const funnel=D.funnel||null,leaks=D.leaks||null,stage=D.stage||null,G=L.groups,lenses=D.lenses,route=D.route||[];
 const ops=D.ops.map((o,i)=>({...o,id:i+1,ice:o.I*o.C*o.E,eff:11-o.E}));
+const pick=(t,o)=>t[o.id]||(o.key&&t[o.key])||null;
 const sorted=[...ops].sort((a,b)=>b.ice-a.ice||a.id-b.id);
 const top3=sorted.slice(0,3).map(o=>o.id);
 const plans=D.plans||{},detail=D.detail||{};
 const answers=(D.answers||[]).map(a=>[a.q,a.a,a.skipped]);
-const sources=(D.sources||[]).map(s=>[s.name,s.note,s.status]);
-const GL={};Object.entries(RAW.glossary||{}).forEach(([k,v])=>GL[k]={g:esc(v.g),d:esc(v.d)});
+const sources=(D.sources||[]).map(s=>[s.name,s.note,s.status,s]);
+const srcName=k=>{const s=(D.sources||[]).find(x=>x.id==k||x.name==k);return s?s.name:k};
+const GL={},ALIAS={};Object.entries(RAW.glossary||{}).forEach(([k,v])=>{GL[k]={g:esc(v.g),d:esc(v.d)};(v.aliases||[]).forEach(a=>ALIAS[a]=k)});
 const fmt=n=>n.toLocaleString(L.locale);
 const health=Math.round(lenses.reduce((a,b)=>a+b.s,0)/lenses.length);
 const qw=ops.filter(o=>o.I>=6&&o.eff<=5).length;
@@ -1005,33 +1058,48 @@ const tok=v=>String(v).replace(/\{(health|qw|n|conf)\}/g,(_,k)=>({health,qw,n:op
 const rich=v=>tok(v).replace(/\[\[(.+?)\]\]/g,'<span class="red">$1</span>');
 const T=D.text||{};
 document.querySelectorAll("[data-t]").forEach(e=>{const v=T[e.dataset.t];if(v==null||v===""||(Array.isArray(v)&&!v.length)){e.remove();return}e.innerHTML=Array.isArray(v)?v.map((x,i)=>`<p>${i+1}. ${rich(x)}</p>`).join(""):(e.dataset.t=="footer"?" · ":"")+rich(v)});
-document.getElementById("kpis").innerHTML=(D.kpis||[]).map(k=>`<div class="kpi"><div class="num${k.hot?" red":""}">${tok(k.v)}</div><small>${tok(k.l)}</small></div>`).join("");
+document.getElementById("kpis").innerHTML=(D.kpis||[]).map(k=>`<div class="kpi"><div class="num${k.hot?" red":""}">${kw(tok(k.v))}</div><small>${tok(k.l)}</small></div>`).join("");
 const pc=x=>(Math.round(x*10)/10).toString().replace(".",",")+"%";
 const fb=document.getElementById("funnel");
-if(leaks)fb.innerHTML=leaks.map(f=>{const nd=f.v==null||!f.b,r=nd?0:f.v/f.b*100,bw=nd?0:Math.min(r/f.t,1)*100;return `<div class="step hot${nd?" nd":""}"><div class="lab">${f.l}<small>${nd?L.noData:f.sub||""}</small></div><div class="track" style="--w:${Math.max(bw,1)}%">${nd?`<span class="ndl">${L.noData}</span>`:`<div class="bar" style="width:${bw}%"></div>`}<span class="note">${L.target} ${f.t}%</span></div><div class="pct red">${nd?"—":(r>0&&r<0.1?r.toLocaleString(L.locale,{maximumSignificantDigits:1}):(Math.round(r*10)/10).toLocaleString(L.locale))+"%"}</div></div>`}).join("");
-else if(funnel)fb.innerHTML=funnel.slice(1).map((f,i)=>{const prev=funnel[i].n,nd=f.n==null||prev==null,r=nd?0:f.n/prev*100,shown=nd?"—":r>100?(f.n/prev).toLocaleString(L.locale,{maximumFractionDigits:1,minimumFractionDigits:1})+"×":Math.round(r)+"%",bw=Math.min(r,100);return `<div class="step${f.hot?" hot":""}${nd?" nd":""}"><div class="lab">${f.l}<small>${f.n==null?L.noData:fmt(f.n)}${f.sub?" · "+f.sub:""}</small></div><div class="track" style="--w:${nd?0:bw}%">${nd?`<span class="ndl">${L.noData}</span>`:`<div class="bar" style="width:${bw}%"></div>`}${f.note?`<span class="note">← ${f.note}</span>`:""}</div><div class="pct${f.hot?" red":""}">${shown}</div></div>`}).join("");
+if(leaks)fb.innerHTML=leaks.map(f=>{const nd=f.v==null||!f.b,r=nd?0:f.v/f.b*100,bw=nd?0:Math.min(r/f.t,1)*100;return `<div class="step hot${nd?" nd":""}"><div class="lab">${f.l}<small>${nd?L.noData:f.sub||""}${f.src?(nd||f.sub?" · ":"")+srcName(f.src):""}</small></div><div class="track" style="--w:${Math.max(bw,1)}%">${nd?`<span class="ndl">${L.noData}</span>`:`<div class="bar" style="width:${bw}%"></div>`}<span class="note">${L.target} ${f.t}%</span></div><div class="pct red">${nd?"—":pct(r)}</div></div>`}).join("");
+else if(funnel)fb.innerHTML=funnel.slice(1).map((f,i)=>{const prev=funnel[i].n,nd=f.n==null||prev==null,r=nd?0:f.n/prev*100,shown=nd?"—":r>100?(f.n/prev).toLocaleString(L.locale,{maximumFractionDigits:1,minimumFractionDigits:1})+"×":pct(r),bw=Math.min(r,100);return `<div class="step${f.hot?" hot":""}${nd?" nd":""}"><div class="lab">${f.l}<small>${f.n==null?L.noData:fmt(f.n)}${f.sub?" · "+f.sub:""}</small></div><div class="track" style="--w:${nd?0:bw}%">${nd?`<span class="ndl">${L.noData}</span>`:`<div class="bar" style="width:${bw}%"></div>`}${f.note?`<span class="note">← ${f.note}</span>`:""}</div><div class="pct${f.hot?" red":""}">${shown}</div></div>`}).join("");
 else fb.remove();
 if(!stage)document.getElementById("stage").remove();else document.getElementById("stage").innerHTML=`<div class="st-row">${L.stages.map((s,i)=>`<span class="st${i<stage.cur?" past":""}${i==stage.cur?" cur":""}">${s}</span>`).join("")}</div><p><b>${L.stageLbl}: ${L.stages[stage.cur]}.</b> ${stage.note}</p>`;
 document.getElementById("answers").innerHTML=answers.map(a=>`<dt>${a[0]}</dt><dd${a[2]?' class="skip"':""}>${a[1]}</dd>`).join("");
+const la=D.launch,lb=document.getElementById("launch");
+if(!la||!la.candidate)lb.remove();else{const bl=la.blockers||[],v=la.ready===true?L.ready:la.ready===false?L.notReady:L.pending;lb.classList.toggle("no",la.ready===false);
+ lb.innerHTML=`<div><small>${L.launchLbl}</small><span class="vd">${v}</span>${bl.length?`<small>${bl.length} ${plu(bl.length,L.blk)}</small>`:""}</div><div><small>${L.cand}: <b>${la.candidate}</b>${la.baseline?` · ${L.base}: ${la.baseline}`:""}</small>${bl.length?`<ol>${bl.map(b=>`<li>${b}</li>`).join("")}</ol>`:""}</div>`}
+const prev=D.prev||[];
+if(!prev.length){document.getElementById("since").remove();document.getElementById("navSince").remove()}else{
+ if(T.sinceH)document.querySelector("#since h2").innerHTML=rich(T.sinceH);
+ const order=["fixed","partial","open","new","decided","na"],cnt={};prev.forEach(p=>cnt[p.st]=(cnt[p.st]||0)+1);
+ document.getElementById("pcount").innerHTML=order.filter(k=>cnt[k]).map(k=>`<span class="pst ${k}"><b>${cnt[k]}</b>${L.pst[k]}</span>`).join("");
+ document.getElementById("ptbody").innerHTML=[...prev].sort((a,b)=>order.indexOf(a.st)-order.indexOf(b.st)).map(p=>`<tr><td><span class="cv"><code>${p.id||"—"}</code></span></td><td><span class="cv">${p.t}</span></td><td><span class="cv"><span class="pst ${p.st}">${L.pst[p.st]||p.st}</span></span></td><td><span class="cv">${p.note||""}${p.src?` <small style="color:var(--mute)">${p.src}</small>`:""}</span></td></tr>`).join("")}
+{const ex=[],dec=D.decisions||[],at=D.attachments||[];
+ if(dec.length)ex.push(`<h3>${L.decisions}</h3><ul>${dec.map(d=>`<li><b>${d.id}</b> ${d.what}${d.cost?` <small>(${L.cost}: ${d.cost})</small>`:""}${d.src?` <small>${srcName(d.src)}</small>`:""}</li>`).join("")}</ul>`);
+ if(at.length)ex.push(`<h3>${L.attach}</h3><ul>${at.map(a=>`<li><b>${a.name}</b>${a.path&&a.path!=a.name?` <code>${a.path}</code>`:""}${a.rows!=null?` <small>${fmt(a.rows)} ${plu(a.rows,L.rows)}</small>`:""}${a.note?` — ${a.note}`:""}</li>`).join("")}</ul>`);
+ const dt=[D.audited?`${L.audited}: <b>${D.audited}</b>`:"",D.next_audit?`${L.nextAudit}: <b>${D.next_audit}</b>`:""].filter(Boolean);
+ if(dt.length)ex.push(`<p style="margin-top:18px">${dt.join(" · ")}</p>`);
+ const xe=document.getElementById("extra");if(ex.length)xe.innerHTML=ex.join("");else xe.remove()}
 const ic=(id,c="")=>`<svg class="ico ${c}"><use href="#i-${id}"/></svg>`;
 const cls=s=>s<40?"low":s<60?"mid":"";
 document.getElementById("lensList").innerHTML=Object.keys(G).map(g=>`<div class="group"><h3>${G[g]}</h3>${lenses.filter(l=>l.g==g).map(l=>`<div class="lens">${ic(l.i)}<span>${l.n||l.k}</span><div class="meter"><i class="${cls(l.s)}" style="width:${l.s}%"></i></div><b>${l.s}</b></div>`).join("")}</div>`).join("");
-document.getElementById("route").innerHTML=route.map((r,i)=>`<div class="stop ${r.st}"><div class="dot">${i+1}</div><div><span class="who">${r.w}</span><h3>${r.t}</h3><p>${r.p}</p></div></div>`).join("");
+document.getElementById("route").innerHTML=route.map((r,i)=>`<div class="stop ${r.st}"><div class="dot">${i+1}</div><div><span class="who">${r.w}${r.st!="ok"?`<span class="sttag ${r.st}">${r.st=="bad"?"✕ "+L.lgBad:"! "+L.lgWarn}</span>`:""}</span><h3>${r.t}</h3><p>${r.p}</p></div></div>`).join("");
 const tb=document.getElementById("tbody");
 const wrapCells=()=>tb.querySelectorAll("td").forEach(td=>{if(td.firstElementChild&&td.firstElementChild.classList.contains("cv")&&td.childNodes.length==1)return;const s=document.createElement("span");s.className="cv";while(td.firstChild)s.append(td.firstChild);td.append(s)});
 const renderTable=f=>{tb.innerHTML=sorted.filter(o=>f=="all"||o.x==f).map(o=>`<tr class="${top3.includes(o.id)?"top":""}"><td class="n">${o.id}</td><td>${o.t} <span class="ev ${o.ev}">${o.ev=="obs"?L.obs:L.hyp}</span></td><td><span class="tag">${ic(o.l)}${o.ln}</span></td><td><span class="type ${o.x}">${o.x=="ex"?L.ex:L.opt}</span></td><td class="n">${o.I}</td><td class="n">${o.C}</td><td class="n">${o.E}</td><td><div class="ice"><b class="n">${o.ice}<small class="icef"> = ${o.I}×${o.C}×${o.E}</small></b><div class="meter"><i style="width:${o.ice/sorted[0].ice*100}%"></i></div></div></td></tr>`).join("")};
 renderTable("all");
 document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));renderTable(b.dataset.f);wrapTerms(tb);wrapCells()}));
-document.getElementById("cards").innerHTML=top3.map(id=>{const o=ops.find(x=>x.id==id),p=plans[id]||{};return `<article class="card"><div class="num">#${id}</div><h3>${o.t}</h3><span class="tag" style="color:var(--mute)">${ic(o.l)}${o.ln} · ICE ${o.ice}</span><dl>${p.h?`<dt>${L.hypo}</dt><dd>${p.h}</dd>`:""}${p.m?`<dt>${L.metricOk}</dt><dd>${p.m}</dd>`:""}${p.t?`<dt>${L.test}</dt><dd>${p.t}</dd>`:""}</dl></article>`}).join("");
-document.getElementById("planList").innerHTML=sorted.map(o=>{const d={why:"",steps:[],metric:"",effort:"",risk:"",...detail[o.id]},t=top3.includes(o.id);return `<details class="${t?"top":""}"${t?" open":""}><summary><span class="num">${o.id}</span><span class="ttl">${o.t}<small><span class="tag">${ic(o.l)}${o.ln}</span><span>ICE ${o.ice}</span><span>${o.x=="ex"?L.ex:L.opt}</span><span>${d.effort}</span><span class="ev ${o.ev}">${o.ev=="obs"?L.obs:L.hyp}</span></small></span><span class="arr" aria-hidden="true">▾</span></summary><div class="pbody"><div><h4>${L.why}</h4><p>${d.why}</p><dl class="facts"><dt>${L.metric}</dt><dd>${d.metric}</dd><dt>${L.effort}</dt><dd>${d.effort}</dd><dt>${L.risk}</dt><dd>${d.risk}</dd>${d.rtype?`<dt>${L.rtype}</dt><dd>${d.rtype}</dd><dt>${L.thr}</dt><dd>${d.thr}</dd>`:""}</dl>${d.pm?`<h4>${L.pm}</h4><p>${d.pm}</p>`:""}</div><div><h4>${L.todo}</h4><ol>${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol>${d.alt?`<h4>${L.alt}</h4><ul>${d.alt.map(s=>`<li>${s}</li>`).join("")}</ul>`:""}${d.copy?`<h4>${L.copy}</h4><ul>${d.copy.map(s=>`<li>${s}</li>`).join("")}</ul>`:""}</div></div></details>`}).join("");
+document.getElementById("cards").innerHTML=top3.map(id=>{const o=ops.find(x=>x.id==id),p=pick(plans,o)||{},e=p.exp,w=weeks(e);return `<article class="card"><div class="num">#${id}</div><h3>${o.t}</h3><span class="tag" style="color:var(--mute)">${ic(o.l)}${o.ln} · ICE ${o.ice}</span><dl>${p.h?`<dt>${L.hypo}</dt><dd>${p.h}</dd>`:""}${p.m?`<dt>${L.metricOk}</dt><dd>${p.m}</dd>`:""}${p.t?`<dt>${L.test}</dt><dd>${p.t}</dd>`:""}${e!==undefined?`<dt>${L.feas}</dt><dd class="feas${w>8?" long":""}">${w==null?L.noData:`≈${w} ${plu(w,L.weeks)}${w>8?" — "+L.tooLong:""}<br><small>${fmt(e.traffic)} ${L.perWeek} · ${L.baseConv} ${pct(e.base)} · ${L.lift} +${e.lift}%${e.src?" · "+srcName(e.src):""}</small>`}</dd>`:""}</dl></article>`}).join("");
+document.getElementById("planList").innerHTML=sorted.map(o=>{const d={why:"",steps:[],metric:"",effort:"",risk:"",...pick(detail,o)},t=top3.includes(o.id);return `<details class="${t?"top":""}"${t?" open":""}><summary><span class="num">${o.id}</span><span class="ttl">${o.t}<small><span class="tag">${ic(o.l)}${o.ln}</span><span>ICE ${o.ice}</span><span>${o.x=="ex"?L.ex:L.opt}</span><span>${d.effort}</span><span class="ev ${o.ev}">${o.ev=="obs"?L.obs:L.hyp}</span></small></span><span class="arr" aria-hidden="true">▾</span></summary><div class="pbody"><div><h4>${L.why}</h4><p>${d.why}</p><dl class="facts"><dt>${L.metric}</dt><dd>${d.metric}</dd><dt>${L.effort}</dt><dd>${d.effort}</dd><dt>${L.risk}</dt><dd>${d.risk}</dd>${d.rtype?`<dt>${L.rtype}</dt><dd>${d.rtype}</dd><dt>${L.thr}</dt><dd>${d.thr}</dd>`:""}</dl>${d.pm?`<h4>${L.pm}</h4><p>${d.pm}</p>`:""}</div><div><h4>${L.todo}</h4><ol>${d.steps.map(s=>`<li>${s}</li>`).join("")}</ol>${d.alt?`<h4>${L.alt}</h4><ul>${d.alt.map(s=>`<li>${s}</li>`).join("")}</ul>`:""}${d.copy?`<h4>${L.copy}</h4><ul>${d.copy.map(s=>`<li>${s}</li>`).join("")}</ul>`:""}</div></div></details>`}).join("");
 const tg=document.getElementById("toggleAll");
 tg.addEventListener("click",()=>{const open=tg.getAttribute("aria-pressed")!="true";document.querySelectorAll("#planList details").forEach(d=>d.open=open);tg.setAttribute("aria-pressed",open);tg.textContent=open?L.collapse:L.expand});
-document.getElementById("src").innerHTML=sources.map(s=>`<span>${s[0]}</span><span class="st-${s[2]}">${s[1]}</span>`).join("");
+document.getElementById("src").innerHTML=sources.map((s,i)=>{const x=s[3],meta=[x.period,x.via,x.date].filter(Boolean).join(" · ");return `<span>${/^https?:\/\//.test(RAW.sources[i].url||"")?`<a href="${x.url}" rel="noopener">${s[0]}</a>`:s[0]}${meta?`<small>${meta}</small>`:""}</span><span class="st-${s[2]}">${L.srcSt[s[2]]||""} ${s[1]||""}</span>`}).join("");
 const cb=document.getElementById("confBar");cb.style.width=conf+"%";cb.className=conf<40?"low":conf<70?"mid":"";
 document.getElementById("confNum").textContent=conf+"%";
-const keys=Object.keys(GL).sort((a,b)=>b.length-a.length);
+const keys=[...Object.keys(GL),...Object.keys(ALIAS)].sort((a,b)=>b.length-a.length);
 const rx=new RegExp("(?<![A-Za-zА-Яа-яІіЇїЄєҐґ0-9])("+keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![A-Za-zА-Яа-яІіЇїЄєҐґ0-9])","g");
-const wrapTerms=root=>{root.querySelectorAll("p,li,td,dd,h3,.lab,.ttl").forEach(el=>{if(el.closest("nav,svg,.chips,#tip,.gloss,summary .tag"))return;const seen=new Set();const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(".t,code,svg,button")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const nodes=[];while(w.nextNode())nodes.push(w.currentNode);nodes.forEach(n=>{const s=n.nodeValue;rx.lastIndex=0;if(!rx.test(s))return;rx.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;while(m=rx.exec(s)){const k=m[1];if(seen.has(k))continue;seen.add(k);f.append(s.slice(last,m.index));const b=document.createElement("button");b.className="t";b.type="button";b.dataset.k=k;b.dataset.g=GL[k].g;b.textContent=k;f.append(b);last=m.index+k.length}if(last){f.append(s.slice(last));n.replaceWith(f)}})})};
+const wrapTerms=root=>{root.querySelectorAll("p,li,td,dd,h3,.lab,.ttl").forEach(el=>{if(el.closest("nav,svg,.chips,#tip,.gloss,summary .tag"))return;const seen=new Set();const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement.closest(".t,code,svg,button")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});const nodes=[];while(w.nextNode())nodes.push(w.currentNode);nodes.forEach(n=>{const s=n.nodeValue;rx.lastIndex=0;if(!rx.test(s))return;rx.lastIndex=0;const f=document.createDocumentFragment();let last=0,m;while(m=rx.exec(s)){const m1=m[1],k=GL[m1]?m1:ALIAS[m1];if(seen.has(k))continue;seen.add(k);f.append(s.slice(last,m.index));const b=document.createElement("button");b.className="t";b.type="button";b.dataset.k=k;b.dataset.g=GL[k].g;b.textContent=m1;f.append(b);last=m.index+m1.length}if(last){f.append(s.slice(last));n.replaceWith(f)}})})};
 wrapTerms(document.body);
 wrapCells();
 document.getElementById("gloss").innerHTML=Object.keys(GL).sort((a,b)=>a.localeCompare(b)).map(k=>`<dt>${esc(k)}</dt><dd>${GL[k].d}</dd>`).join("");
