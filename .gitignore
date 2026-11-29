@@ -2,3 +2,5 @@ report-check/
 dist/
 __pycache__/
 .DS_Store
+plugins/product-lens-audit/evals/results/
+evals/results/
