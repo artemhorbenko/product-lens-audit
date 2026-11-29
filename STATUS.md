@@ -6,6 +6,7 @@ Living state of the work. Update at the end of every session. Public repo: no re
 
 ## Done recently
 
+- Review round 2 (local): dependency cycles are a validator error with the path, and build_handoff refuses them even with --force; `--top3` prints nothing when the file has errors (no crash on a non-object op); build_report embeds every `<` as `\u003c` (a `<!--` no longer blanks the page).
 - Review fixes (Codex, 2026-11-29): handoff `ice_rank` vs `execution_order`; key/lang/leaks/credential-URL errors; type guards in the validator; empty-glossary hang; `detail.src`/`plans.src`; `tests/check_scripts.py`; patches for the siblings in `_research/core/TEMPLATE-FIXES.md`.
 - Core v2 (reference implementation for the family, spec `_research/SPEC-core-v2.md` C1-C21):
   - shared core copied unchanged: `site_facts.py`, `diff_audit.py`, `claims.py`, `hooks/` (validate-on-write); shared environment block in data-sources.md;

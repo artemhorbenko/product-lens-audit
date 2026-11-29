@@ -142,5 +142,41 @@ with tempfile.TemporaryDirectory() as d:
             r = subprocess.run([sys.executable, os.path.join(S, "scripts", script), f, *extra], capture_output=True, text=True)
             check(f"{script} {name}: exit 1, no traceback", r.returncode == 1 and "Traceback" not in r.stderr + r.stdout)
 
+print("9. '<!--' in audit text keeps the embedded JSON valid")
+import re as _re  # noqa: E402
+_bs = os.path.join(S, "scripts")
+sys.path.insert(0, _bs)
+from build_report import build as _build_report  # noqa: E402
+_a = copy.deepcopy(EN)
+_a["title"] = "Fix <!-- this --> and </script><script>alert(1)</script>"
+_page = _build_report(_a, open(os.path.join(S, "assets", "report-template.html"), encoding="utf-8").read())
+_blk = _re.search(r'<script type="application/json" id="audit">\n?(.*?)\n?</script>', _page, _re.S)
+try:
+    _ok = json.loads(_blk.group(1))["title"] == _a["title"] and "<!--" not in _blk.group(1)
+except (ValueError, AttributeError):
+    _ok = False
+check("embedded JSON parses and has no raw <!--", _ok)
+
+print("10. dependency cycles and --top3 on broken ops")
+def cyc(a):
+    a["detail"]["1"]["depends"] = ["T02"]
+    a["detail"]["2"]["depends"] = ["T03"]
+    a["detail"]["3"]["depends"] = ["T01"]
+check("validator reports the cycle path", has_error(cyc, "T01 -> T02 -> T03 -> T01"))
+check("two-task cycle", has_error(lambda a: (a["detail"]["1"].__setitem__("depends", ["T02"]), a["detail"]["2"].__setitem__("depends", ["T01"])), "cycle"))
+check("no cycle in the example", not any("cycle" in e for e in errors(lambda a: None)))
+with tempfile.TemporaryDirectory() as d:
+    a = copy.deepcopy(EN)
+    cyc(a)
+    f = os.path.join(d, "c.json")
+    json.dump(a, open(f, "w"))
+    r = subprocess.run([sys.executable, os.path.join(S, "scripts", "build_handoff.py"), f, os.path.join(d, "h.md"), "--force"], capture_output=True, text=True)
+    check("build_handoff --force refuses a cycle", r.returncode == 1 and "cycle" in r.stdout and not os.path.exists(os.path.join(d, "h.md")))
+    a = copy.deepcopy(EN)
+    a["ops"] = ["not an object"]
+    json.dump(a, open(f, "w"))
+    r = subprocess.run([sys.executable, os.path.join(S, "scripts", "validate_audit.py"), f, "--top3"], capture_output=True, text=True)
+    check("--top3 with a non-object op: exit 1, no traceback", r.returncode == 1 and "Traceback" not in r.stderr + r.stdout)
+
 print("FAILED: " + ", ".join(FAILS) if FAILS else "all checks passed")
 sys.exit(1 if FAILS else 0)

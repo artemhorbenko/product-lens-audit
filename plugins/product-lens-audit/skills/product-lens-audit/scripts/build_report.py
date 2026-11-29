@@ -31,7 +31,9 @@ def safe_lang(v):
 
 def build(audit, template):
     blob = json.dumps(audit, ensure_ascii=False, indent=1, allow_nan=False)  # NaN breaks JSON.parse
-    blob = blob.replace("</", "<\\/").replace("<!--", "<\\!--")
+    # Every "<" becomes the JSON escape \u003c: valid JSON for JSON.parse, and no </script> or <!--
+    # can end or confuse the script block. ("<\!--" was an invalid JSON escape: a "<!--" in any text blanked the page.)
+    blob = blob.replace("<", "\\u003c")
     if not BLOCK.search(template):
         raise ValueError("the template has no <script type=\"application/json\" id=\"audit\"> block")
     page = BLOCK.sub(lambda m: m.group(1) + blob + m.group(3), template, count=1)

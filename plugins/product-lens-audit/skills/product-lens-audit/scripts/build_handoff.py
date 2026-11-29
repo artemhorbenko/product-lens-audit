@@ -23,7 +23,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from validate_audit import validate, entry, weeks_needed, ice  # noqa: E402
+from validate_audit import validate, entry, weeks_needed, ice, dep_cycle  # noqa: E402
 
 SKILL, VERSION = "product-lens-audit", "1.4.0"
 PREV_ORDER = ["fixed", "partial", "open", "new", "decided", "na"]
@@ -389,6 +389,10 @@ def main():
         for e in err:
             print("[ERROR]", e)
         print("Not built. Fix audit.json or pass --force.")
+        return 1
+    cyc = dep_cycle(audit)
+    if cyc:  # even with --force: there is no execution order to write
+        print("[ERROR] dependency cycle " + " -> ".join(cyc) + ": not built (--force cannot order a cycle)")
         return 1
     try:
         md, tasks = build(audit)

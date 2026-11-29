@@ -56,8 +56,50 @@ def ranked(ops):
 
 
 def top3(a):
-    ops = a.get("ops") or []
+    ops = [o if isinstance(o, dict) else {} for o in a.get("ops") or []]
     return [(j, ice(ops[j - 1]), ops[j - 1].get("t", "")) for j in ranked(ops)[:3]]
+
+
+def dep_cycle(a):
+    """First dependency cycle among tasks as a list of task ids ["T01", "T03", "T01"], or None.
+
+    Edges come from detail[...].depends (task ids "T04" or bare numbers); malformed items
+    are ignored here (the validator reports them separately)."""
+    ops = a.get("ops") if isinstance(a, dict) else None
+    detail = a.get("detail") if isinstance(a, dict) else None
+    if not isinstance(ops, list) or not isinstance(detail, dict):
+        return None
+    graph = {}
+    for i, o in enumerate(ops, 1):
+        d = entry(detail, i, o)
+        deps = d.get("depends") if isinstance(d, dict) else None
+        out = []
+        for dep in deps if isinstance(deps, list) else []:
+            if isinstance(dep, int) and not isinstance(dep, bool):
+                dep = f"T{dep:02d}"
+            if isinstance(dep, str) and DEP.match(dep) and 1 <= int(dep[1:]) <= len(ops) and int(dep[1:]) != i:
+                out.append(f"T{int(dep[1:]):02d}")
+        graph[f"T{i:02d}"] = out
+    state = {}
+
+    def visit(n, path):
+        state[n] = 1
+        for m in graph.get(n, []):
+            if state.get(m) == 1:
+                return path[path.index(m):] + [m] if m in path else [n, m]
+            if not state.get(m):
+                hit = visit(m, path + [m])
+                if hit:
+                    return hit
+        state[n] = 2
+        return None
+
+    for n in graph:
+        if not state.get(n):
+            hit = visit(n, [n])
+            if hit:
+                return hit
+    return None
 
 
 def entry(table, oid, op):
@@ -335,6 +377,10 @@ def validate(a):
             if k not in valid_keys:
                 E(f"{name}[\"{k}\"] does not match any opportunity (use its position 1-{len(ops)} or its key)")
 
+    cyc = dep_cycle(a)
+    if cyc:
+        E("detail depends has a cycle: " + " -> ".join(cyc) + " (no task can start; drop one dependency)")
+
     order = ranked(ops)
     if len(order) > 3 and ice(ops[order[2] - 1]) == ice(ops[order[3] - 1]):
         W(f"ICE tie across rank 3: #{order[2]} and #{order[3]} both have ICE {ice(ops[order[2] - 1])}; "
@@ -524,7 +570,9 @@ def main():
         print("[ERROR]", e)
     for w in warn:
         print("[WARN] ", w)
-    if "--top3" in sys.argv and isinstance(a, dict) and isinstance(a.get("ops"), list):
+    if "--top3" in sys.argv and err:
+        print("Top 3 not printed: fix the errors first")
+    elif "--top3" in sys.argv and isinstance(a, dict) and isinstance(a.get("ops"), list):
         print("Top 3 (need plans, alt, rtype, thr, pm): " + "; ".join(f"#{j} ICE {v} {t}" for j, v, t in top3(a)))
     print("OK" if not err else f"{len(err)} error(s)")
     return 1 if err else 0
