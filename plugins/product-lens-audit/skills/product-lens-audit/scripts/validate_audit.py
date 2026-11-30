@@ -222,7 +222,16 @@ def validate(a):
     if "<" in json.dumps(text, ensure_ascii=False):
         W("text contains '<': HTML is shown as plain text; use [[...]] to highlight words in the headline")
 
+    title = a.get("title")
+    if title is not None and not isinstance(title, str):
+        E(f"title must be a string, not {type(title).__name__}")
+    rules = a.get("rules")
+    if rules is not None and not str_list(rules, allow_empty=True):
+        E("rules must be a list of non-empty strings (they are added to the default rules in the hands-off)")
+
     # lenses
+    if not isinstance(a.get("lenses"), list) or not a["lenses"]:
+        E("lenses is missing or empty: the report needs the 13 lens scores")
     lens_items = items("lenses")
     if isinstance(a.get("lenses"), list) and len(a["lenses"]) != 13:
         W(f"{len(a['lenses'])} lenses instead of 13")
@@ -436,6 +445,11 @@ def validate(a):
     if a.get("audited") and not audited:
         E(f"audited '{a.get('audited')}' must be a date YYYY-MM-DD")
     for i, s in src_items:
+        if not (isinstance(s.get("name"), str) and s["name"].strip()):
+            E(f"sources[{i}].name must be a non-empty string")
+        for k in ("url", "period", "date", "via"):
+            if s.get(k) is not None and not isinstance(s[k], str):
+                E(f"sources[{i}].{k} must be a string")
         if not is_in(s.get("status"), STATUSES):
             E(f"sources[{i}].status must be ok, demo or no")
         if s.get("via") is not None and not is_in(s.get("via"), VIA):

@@ -117,6 +117,15 @@ def clean(s, ctx):
     return s.replace("[[", "**").replace("]]", "**")
 
 
+
+def merged_rules(a, defaults):
+    """The default rules always stay (they carry the never-submit and never-invent rules); the audit's
+    own `rules` are added after them, never instead of them."""
+    custom = a.get("rules") if isinstance(a, dict) else None
+    custom = [r for r in custom if isinstance(r, str) and r.strip()] if isinstance(custom, list) else []
+    return list(dict.fromkeys(list(defaults) + custom))
+
+
 def build(a):
     lang = (a.get("lang") or "en")[:2]
     t = L.get(lang, L["en"])
@@ -266,7 +275,7 @@ def build(a):
         w("")
     w(f"## {t['rules']}")
     w("")
-    for r in (a.get("rules") or t["default_rules"]):
+    for r in merged_rules(a, t["default_rules"]):
         w(f"- {r}")
     w("")
     w(f"## {t['order']}")
@@ -355,7 +364,7 @@ def tasks_json(audit, tasks):
            "title": audit.get("title"), "lang": audit.get("lang")}
     if audit.get("launch"):
         out["launch"] = audit["launch"]
-    out["rules"] = audit.get("rules") or L.get(lang, L["en"])["default_rules"]
+    out["rules"] = merged_rules(audit, L.get(lang, L["en"])["default_rules"])
     rows = []
     for tk in tasks:
         row = {k: tk[k] for k in ("id", "key", "title", "priority", "ice_rank", "execution_order", "ice", "type", "owner", "depends_on", "steps") if k in tk}

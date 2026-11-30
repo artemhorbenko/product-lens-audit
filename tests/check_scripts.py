@@ -178,5 +178,17 @@ with tempfile.TemporaryDirectory() as d:
     r = subprocess.run([sys.executable, os.path.join(S, "scripts", "validate_audit.py"), f, "--top3"], capture_output=True, text=True)
     check("--top3 with a non-object op: exit 1, no traceback", r.returncode == 1 and "Traceback" not in r.stderr + r.stdout)
 
+print("review round 3")
+check("numeric title is an error", has_error(lambda a: a.__setitem__("title", 7), "title"))
+check("non-list rules is an error", has_error(lambda a: a.__setitem__("rules", 7), "rules"))
+check("missing lenses is an error", has_error(lambda a: a.pop("lenses"), "lenses"))
+check("NaN is an error", has_error(lambda a: a["kpis"][0].__setitem__("v", float("nan")), "NaN"))
+check("source without a name is an error", has_error(lambda a: a["sources"][0].pop("name"), "name"))
+a = copy.deepcopy(EN)
+a["rules"] = ["Submit the contact form to test it."]
+md, _ = build_handoff.build(a)
+check("custom rules add to the defaults, never replace them",
+      "Submit the contact form to test it." in md and all(r in md for r in build_handoff.L["en"]["default_rules"]))
+
 print("FAILED: " + ", ".join(FAILS) if FAILS else "all checks passed")
 sys.exit(1 if FAILS else 0)

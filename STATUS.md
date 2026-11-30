@@ -7,6 +7,7 @@ Living state of the work. Update at the end of every session. Public repo: no re
 ## Done recently
 
 - Review round 2 (local): dependency cycles are a validator error with the path, and build_handoff refuses them even with --force; `--top3` prints nothing when the file has errors (no crash on a non-object op); build_report embeds every `<` as `\u003c` (a `<!--` no longer blanks the page).
+- Review round 3 (Codex, local): SKILL.md never submits even when asked; title/rules/lenses validated; custom `rules` add to the default rules; shared core: site_facts refuses a redirect or sitemap entry from a public site into a local/private address; claims.py --check takes audit.json and fails when the top-3 header was edited; diff_audit gives a clean error on a non-object item; the hook validates a file whose unknown "skill" matches no schema (with a warning) instead of staying silent; NaN/Infinity rejected; source fields type-checked; credential URLs caught in userinfo and percent-encoded names.
 - Review fixes (Codex, 2026-11-29): handoff `ice_rank` vs `execution_order`; key/lang/leaks/credential-URL errors; type guards in the validator; empty-glossary hang; `detail.src`/`plans.src`; `tests/check_scripts.py`; patches for the siblings in `_research/core/TEMPLATE-FIXES.md`.
 - Core v2 (reference implementation for the family, spec `_research/SPEC-core-v2.md` C1-C21):
   - shared core copied unchanged: `site_facts.py`, `diff_audit.py`, `claims.py`, `hooks/` (validate-on-write); shared environment block in data-sources.md;

@@ -40,7 +40,7 @@ def build(audit, template):
     page = re.sub(r'<html lang="[^"]*"', f'<html lang="{safe_lang(audit.get("lang"))}"', page, count=1)
     title = audit.get("title")
     if title:
-        safe = title.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        safe = str(title).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
         page = re.sub(r"<title>.*?</title>", lambda m: f"<title>{safe}</title>", page, count=1, flags=re.S)
     return page
 

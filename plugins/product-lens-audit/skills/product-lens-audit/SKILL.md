@@ -55,7 +55,7 @@ Record each answer in the sources list as `ok` ("from the owner"), and list all 
 ## 1. Gather the material (before judging anything)
 
 Use whatever is available, in this order of preference:
-- **Live product**: open it in a browser and walk the key flows yourself (landing -> signup/onboarding -> core action -> payment/share). Take screenshots of each step. Do not submit real forms, payments or messages without asking.
+- **Live product**: open it in a browser and walk the key flows yourself (landing -> signup/onboarding -> core action -> payment/share). Take screenshots of each step. Never submit real forms, payments or messages, even when asked: walk up to the last step and stop there.
 - **Screenshots, Figma, recordings** the user attached.
 - **Data**: analytics (funnel steps, conversion per step), support tickets, sales loss reasons, reviews, NPS comments. Ask for it if missing, but do not block on it.
 - **Screenshots of dashboards** count as data: read the numbers off them, note the date range, and flag signs of polluted data (very high Direct share, data-center cities, own visits).
@@ -109,7 +109,7 @@ Never deliver a report you have not checked.
 1. **Facts.** Every number in the text, KPIs and `why` fields must trace to a source in `sources` or to the owner's answers, and the arithmetic must hold (shares, ratios, counts).
    - `python scripts/claims.py audit.json --out claims.md`; a separate subagent that did not see your reasoning
      marks every line confirmed / rejected / unresolved from the cached sources. Fix what was rejected;
-     `python scripts/claims.py --check claims.md` must exit 0 before you publish. Put the counts in "How this report was made".
+     `python scripts/claims.py --check claims.md audit.json` must exit 0 before you publish. Put the counts in "How this report was made".
    - Without subagents or a shell, do the same pass yourself, number by number. When data changes mid-run, rebuild, re-validate, re-run the render check and re-check the changed numbers.
 2. **Script.** `node --check` on the template's main script if you edited anything beyond the JSON.
 3. **Render**, when Python and a Chromium-based browser are available (`pip install playwright`, `playwright install chromium`): `python scripts/check_report.py report.html --out ./report-check`. It opens the page as desktop (1280px), tablet (820px, touch) and phone (390px, touch) and fails on page or console errors, sideways scroll, empty charts or KPIs, overlapping labels, tooltips that do not open on hover or tap or do not close on a second tap, table cells not wrapped in one `.cv`, filters that break the table or drop tooltips. It saves screenshots, including dark mode.
