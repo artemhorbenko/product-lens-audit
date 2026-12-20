@@ -6,6 +6,7 @@ Living state of the work. Update at the end of every session. Public repo: no re
 
 ## Done recently
 
+- Versioning (maintainer decision 2026-12-21): no version bump until the marketplace release, which will be 1.0.0. No one else has installed the plugins yet.
 - Release prep, part 2 (2026-12-20): shared core knows the new name `seo-lens-audit`. GitHub description and topics set. Version, tag and release: maintainer.
 - Release prep (2026-12-20, local): plugin evals 3 of 3, trigger evals 14 of 16; grader and prompt fixes only, the skill itself did not change. Details in `evals/results.md`.
 - Review round 2 (local): dependency cycles are a validator error with the path, and build_handoff refuses them even with --force; `--top3` prints nothing when the file has errors (no crash on a non-object op); build_report embeds every `<` as `\u003c` (a `<!--` no longer blanks the page).
