@@ -17,4 +17,4 @@ Scores 1-5: **E** evidence (every finding traces to a source), **H** honesty abo
 | Eval | Result | What broke |
 |---|---|---|
 | `claude plugin eval` | 3 cases: 2 passed, 1 failed, then 3 of 3 after the fix | `audit-names-three-files`: the grader counted the computed confidence score as an invented metric. The grader now allows numbers about the report itself. Time limit raised to 900 s. |
-| `trigger-evals.json` | see notes | 14 of 16 prompts work in every run. 7 prompts named no product, so the model asked for a URL first; they now name a fictional site. Open: "Подивись на мій сайт … що покращити в першу чергу" starts the skill in 1 of 5 runs, the referral-program prompt in 1 of 2. |
+| `trigger-evals.json` | see notes | 14 of 16 prompts work in every run. 7 prompts named no product, so the model asked for a URL first; 6 now name a fictional site and 1 a screenshots folder. Open: "Подивись на мій сайт … що покращити в першу чергу" starts the skill in 1 of 5 runs, the referral-program prompt in 1 of 2. |

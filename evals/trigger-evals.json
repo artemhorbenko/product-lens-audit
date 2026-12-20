@@ -16,7 +16,7 @@
   "should_trigger": true
  },
  {
-  "query": "What growth opportunities do you see in our app? It is at https://app.loopwell.example",
+  "query": "What growth opportunities do you see in our mobile app? Screenshots of every screen are in ./screenshots/",
   "should_trigger": true
  },
  {
