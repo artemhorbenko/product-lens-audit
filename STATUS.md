@@ -2,10 +2,11 @@
 
 Living state of the work. Update at the end of every session. Public repo: no real site names, client data or private links here.
 
-**Version:** 1.4.0 (2026-11-29, pushed 2026-11-30). Release-prep changes from 2026-12-20 are on the local branch `release-prep`, not pushed.
+**Version:** 1.4.0 (2026-11-29, pushed 2026-11-30). Release-prep changes from 2026-12-20 are on `main` without a version bump.
 
 ## Done recently
 
+- Release prep, part 2 (2026-12-20): shared core knows the new name `seo-lens-audit`. GitHub description and topics set. Version, tag and release: maintainer.
 - Release prep (2026-12-20, local): plugin evals 3 of 3, trigger evals 14 of 16; grader and prompt fixes only, the skill itself did not change. Details in `evals/results.md`.
 - Review round 2 (local): dependency cycles are a validator error with the path, and build_handoff refuses them even with --force; `--top3` prints nothing when the file has errors (no crash on a non-object op); build_report embeds every `<` as `\u003c` (a `<!--` no longer blanks the page).
 - Review round 3 (Codex, local): SKILL.md never submits even when asked; title/rules/lenses validated; custom `rules` add to the default rules; shared core: site_facts refuses a redirect or sitemap entry from a public site into a local/private address; claims.py --check takes audit.json and fails when the top-3 header was edited; diff_audit gives a clean error on a non-object item; the hook validates a file whose unknown "skill" matches no schema (with a warning) instead of staying silent; NaN/Infinity rejected; source fields type-checked; credential URLs caught in userinfo and percent-encoded names.

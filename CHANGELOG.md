@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `audit.json` files from `seo-lens-audit` (the new name of `seo-audit`) are recognized; the old name still works.
+
 ## 1.4.0 - 2026-11-29
 
 - **Launch readiness.** A new start question asks whether a redesign or migration is in progress. If so, the new site is audited against the live one: the report shows "ready / not ready" with blockers under the headline, and the hands-off file starts with them. Reliability gets a switch checklist (analytics and lead-routing parity, indexation, redirects, content freeze).

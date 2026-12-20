@@ -58,4 +58,4 @@ Before committing a template or script change, run all four on both `assets/exam
 
 ## Related repos
 
-Same report core and design: `seo-audit`, `qa-audit`, `ui-review`, `ux-review`, `competitor-teardown` (all under github.com/artemhorbenko). Shared core changes are made here first, then copied.
+Same report core and design: `seo-lens-audit`, `qa-audit`, `ui-review`, `ux-review`, `competitor-teardown` (all under github.com/artemhorbenko). Shared core changes are made here first, then copied.

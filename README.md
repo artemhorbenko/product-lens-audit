@@ -123,7 +123,7 @@ Start from `$S/assets/example-audit.json`; the shape is in `$S/references/audit.
 
 ## Works well with
 
-- Sibling skills that share this report core: `seo-audit`, `qa-audit`, `ui-review`, `ux-review`, `competitor-teardown`. Their audit.json files can be compared with `diff_audit.py`.
+- Sibling skills that share this report core: `seo-lens-audit`, `qa-audit`, `ui-review`, `ux-review`, `competitor-teardown`. Their audit.json files can be compared with `diff_audit.py`.
 - The claude-seo plugin's commands for deep SEO follow-ups (local, hreflang, schema, drift monitoring).
 - Accessibility Auditor and Persona Walkthrough agents for screen-reader depth and a one-page CRO read.
 - `ce-doc-review` to review `handoff.md` as a plan before an agent executes it; `dataviz` for chart colours; `skill-creator` for trigger evals.
