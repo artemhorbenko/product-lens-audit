@@ -2,10 +2,11 @@
 
 Living state of the work. Update at the end of every session. Public repo: no real site names, client data or private links here.
 
-**Version:** 1.4.0 (2026-11-29), not pushed yet.
+**Version:** 1.4.0 (2026-11-29, pushed 2026-11-30). Release-prep changes from 2026-12-20 are on the local branch `release-prep`, not pushed.
 
 ## Done recently
 
+- Release prep (2026-12-20, local): plugin evals 3 of 3, trigger evals 14 of 16; grader and prompt fixes only, the skill itself did not change. Details in `evals/results.md`.
 - Review round 2 (local): dependency cycles are a validator error with the path, and build_handoff refuses them even with --force; `--top3` prints nothing when the file has errors (no crash on a non-object op); build_report embeds every `<` as `\u003c` (a `<!--` no longer blanks the page).
 - Review round 3 (Codex, local): SKILL.md never submits even when asked; title/rules/lenses validated; custom `rules` add to the default rules; shared core: site_facts refuses a redirect or sitemap entry from a public site into a local/private address; claims.py --check takes audit.json and fails when the top-3 header was edited; diff_audit gives a clean error on a non-object item; the hook validates a file whose unknown "skill" matches no schema (with a warning) instead of staying silent; NaN/Infinity rejected; source fields type-checked; credential URLs caught in userinfo and percent-encoded names.
 - Review fixes (Codex, 2026-11-29): handoff `ice_rank` vs `execution_order`; key/lang/leaks/credential-URL errors; type guards in the validator; empty-glossary hang; `detail.src`/`plans.src`; `tests/check_scripts.py`; patches for the siblings in `_research/core/TEMPLATE-FIXES.md`.
@@ -26,7 +27,7 @@ Living state of the work. Update at the end of every session. Public repo: no re
 ## Next
 
 1. Maintainer: push; tags v1.0.0-v1.4.0 and a GitHub Release; re-upload the ZIP to claude.ai so the stale synced copy (`anthropic-skills:product-lens-audit`, 1.0-era) is replaced (research PL-1).
-2. Run the `claude plugin eval` cases once (`claude plugin eval plugins/product-lens-audit`) to confirm the grader files parse and to get a baseline; then trigger evals incl. near-miss prompts vs competitor-teardown / ux-review.
+2. Run the `claude plugin eval` cases once (`claude plugin eval plugins/product-lens-audit`) to confirm the grader files parse and to get a baseline; then trigger evals incl. near-miss prompts vs competitor-teardown / ux-review. Done 2026-12-20, see `evals/results.md`.
 3. Core follow-ups (fix in `_research/core`, then copy to all six): `diff_audit.py` suggests prev ids `O01` while tasks are `T01` (prefer `key`); `claims.py` finds top-3 detail only by numeric keys, not by `ops[].key`; audit-date field differs (ui-review `date`, ux-review and this repo `audited`).
 4. Plugin icon (validator warning ICON_MISSING): square PNG at `.claude-plugin/icon.png`.
 5. Research items not done: product-type presets (PL-4), growth-loop evidence fields (PL-5), lens tensions block (PL-6), `noQuestions` flag for runs with all questions skipped, lint for hand-typed numbers in KPI labels, banned-word lint (C8), parallel lens subagents (deep mode).

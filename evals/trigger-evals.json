@@ -1,26 +1,26 @@
 [
  {
-  "query": "Why does my landing page convert so badly? Here's the URL.",
+  "query": "Why does my landing page convert so badly? https://loopwell.example",
   "should_trigger": true
  },
  {
-  "query": "Audit our SaaS product and tell me where we lose users",
+  "query": "Audit our SaaS product (https://loopwell.example) and tell me where we lose users",
   "should_trigger": true
  },
  {
-  "query": "чому в мене мало конверсій на сайті?",
+  "query": "чому в мене мало конверсій на сайті https://loopwell.example?",
   "should_trigger": true
  },
  {
-  "query": "Подивись на мій сайт і скажи, що покращити в першу чергу",
+  "query": "Подивись на мій сайт https://loopwell.example і скажи, що покращити в першу чергу",
   "should_trigger": true
  },
  {
-  "query": "What growth opportunities do you see in this app? Screenshots attached.",
+  "query": "What growth opportunities do you see in our app? It is at https://app.loopwell.example",
   "should_trigger": true
  },
  {
-  "query": "Our referral program isn't bringing new customers. What should we change?",
+  "query": "Our referral program at https://loopwell.example/refer isn't bringing new customers. What should we change?",
   "should_trigger": true
  },
  {
@@ -28,7 +28,7 @@
   "should_trigger": true
  },
  {
-  "query": "We're stuck at 200 paying users. What's blocking us?",
+  "query": "We're stuck at 200 paying users on https://loopwell.example. What's blocking us?",
   "should_trigger": true
  },
  {
